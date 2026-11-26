@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Preferencias de recorridos — CRIANZA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #e2e5ea;
+      --text: #1f2430;
+      --text-muted: #6b7280;
+      --primary: #2f6fed;
+      --primary-light: #eaf0fe;
+      --chip-bg: #eef1f6;
+      --danger: #d64545;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 24px 32px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 32px;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      max-width: 360px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .estado-guardado {
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 90px;
+    }
+
+    .estado-guardado.ok {
+      color: #1a9e5c;
+    }
+
+    .estado-guardado.error {
+      color: var(--danger);
+    }
+
+    .btn-masivo {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-masivo:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    main {
+      padding: 0 32px 48px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafbfc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--chip-bg);
+      color: var(--text);
+    }
+
+    .badge.con-dependencia {
+      background: #fdeeea;
+      color: #b3451f;
+    }
+
+    .check-interjur {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .check-interjur input {
+      cursor: pointer;
+    }
+
+    .check-contar {
+      text-align: center;
+    }
+
+    .check-contar input {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+
+    tr.ignorada td:not(:first-child) {
+      opacity: 0.45;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 4px 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .chip button:hover {
+      background: rgba(47, 111, 237, 0.15);
+    }
+
+    .agregar-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .agregar-form select,
+    .agregar-form input[type="time"] {
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .agregar-form button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .agregar-form button:hover {
+      background: #2559c9;
+    }
+
+    .vacio {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 60px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Preferencias de recorridos</h1>
+    <p>Configurá pedidos de familias (horarios de ingreso/egreso) — son <strong>obligatorios</strong>, el solver no arma
+      un recorrido que los incumpla. Se guardan solos, sin botón — quedan en <code>data/preferencias.json</code>, listo
+      para que <code>node index.js</code> los use. Destildá <strong>Contar</strong> para ignorar a alguien en los
+      recorridos.</p>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="buscador" placeholder="Buscar por nombre..." />
+    <button type="button" class="btn-masivo" onclick="seleccionarTodos(true)">Seleccionar todos</button>
+    <button type="button" class="btn-masivo" onclick="seleccionarTodos(false)">Deseleccionar todos</button>
+    <span class="estado-guardado" id="estadoGuardado"></span>
+  </div>
+
+  <main>
+    <table id="tabla">
+      <thead>
+        <tr>
+          <th style="width:6%" title="Tildado = se incluye en los recorridos; destildado = se ignora">Contar</th>
+          <th style="width:20%">Persona</th>
+          <th style="width:10%">Jornada</th>
+          <th style="width:12%">Dependencia</th>
+          <th style="width:14%">Interjurisdiccional</th>
+          <th>Preferencias</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="vacio" class="vacio" style="display:none">Sin resultados.</div>
+  </main>
+
+  <script>
+    const TIPOS = [
+      { valor: 'INGRESO_ANTES', label: 'Ingreso antes de' },
+      { valor: 'INGRESO_DESPUES', label: 'Ingreso después de' },
+      { valor: 'EGRESO_ANTES', label: 'Egreso antes de' },
+      { valor: 'EGRESO_DESPUES', label: 'Egreso después de' },
+    ];
+
+    let personas = [];
+    let preferencias = {};
+    let interjurisdiccional = {};
+    let ignorados = {}; // { personaId: true } solo para los que se IGNORAN
+
+    async function cargarTodo() {
+      const [resPersonas, resPreferencias, resInterjurisdiccional, resIgnorados] = await Promise.all([
+        fetch('/api/personas'),
+        fetch('/api/preferencias'),
+        fetch('/api/interjurisdiccional'),
+        fetch('/api/ignorados'),
+      ]);
+
+      if (!resPersonas.ok) {
+        document.getElementById('tbody').innerHTML = '';
+        document.getElementById('vacio').style.display = 'block';
+        document.getElementById('vacio').textContent = 'No pude traer las personas desde CIMBRAPP. Revisá la consola del servidor.';
+        return;
+      }
+
+      personas = await resPersonas.json();
+      preferencias = await resPreferencias.json();
+      interjurisdiccional = await resInterjurisdiccional.json();
+      ignorados = await resIgnorados.json();
+      render();
+    }
+
+    function labelTipo(tipo) {
+      return (TIPOS.find((t) => t.valor === tipo) || {}).label || tipo;
+    }
+
+    function render(filtro = '') {
+      const tbody = document.getElementById('tbody');
+      const vacio = document.getElementById('vacio');
+      const filtradas = personas.filter((p) => p.nombre.toLowerCase().includes(filtro.toLowerCase()));
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = '';
+        vacio.style.display = 'block';
+        return;
+      }
+      vacio.style.display = 'none';
+
+      tbody.innerHTML = filtradas.map((p) => filaHtml(p)).join('');
+
+      filtradas.forEach((p) => {
+        const form = document.getElementById(`form-${p.id}`);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const tipo = form.querySelector('select').value;
+          const valor = form.querySelector('input[type="time"]').value;
+          if (!valor) return;
+          agregarPreferencia(p.id, tipo, valor);
+        });
+      });
+    }
+
+    function filaHtml(p) {
+      const prefs = preferencias[p.id] || [];
+      const chips = prefs
+        .map(
+          (pref, idx) => `
+      <span class="chip">
+        ${labelTipo(pref.tipo)} ${pref.valor}
+        <button type="button" onclick="quitarPreferencia('${p.id}', ${idx})" title="Quitar">×</button>
+      </span>`
+        )
+        .join('');
+
+      const badgeDependencia = p.dependencia_real === 'CON DEPENDENCIA'
+        ? '<span class="badge con-dependencia">Con dependencia</span>'
+        : '<span class="badge">Sin dependencia</span>';
+
+      return `
+    <tr class="${ignorados[p.id] === true ? 'ignorada' : ''}">
+      <td class="check-contar">
+        <input type="checkbox" ${ignorados[p.id] === true ? '' : 'checked'} onchange="toggleContar('${p.id}', this.checked)" title="Contar en los recorridos" />
+      </td>
+      <td><strong>${p.nombre}</strong></td>
+      <td>${p.jornada}</td>
+      <td>${badgeDependencia}</td>
+      <td>
+        <label class="check-interjur">
+          <input type="checkbox" ${interjurisdiccional[p.id] === true ? 'checked' : ''} onchange="toggleInterjurisdiccional('${p.id}', this.checked)" />
+          Interjurisdiccional
+        </label>
+      </td>
+      <td>
+        <div class="chips">${chips}</div>
+        <form id="form-${p.id}" class="agregar-form">
+          <select>
+            ${TIPOS.map((t) => `<option value="${t.valor}">${t.label}</option>`).join('')}
+          </select>
+          <input type="time" required />
+          <button type="submit">Agregar</button>
+        </form>
+      </td>
+    </tr>`;
+    }
+
+    function agregarPreferencia(personaId, tipo, valor) {
+      if (!preferencias[personaId]) preferencias[personaId] = [];
+      preferencias[personaId].push({ tipo, valor });
+      guardar('preferencias');
+    }
+
+    function quitarPreferencia(personaId, idx) {
+      preferencias[personaId].splice(idx, 1);
+      if (preferencias[personaId].length === 0) delete preferencias[personaId];
+      guardar('preferencias');
+    }
+
+    function toggleInterjurisdiccional(personaId, valor) {
+      if (valor) interjurisdiccional[personaId] = true;
+      else delete interjurisdiccional[personaId];
+      guardar('interjurisdiccional');
+    }
+
+    function toggleContar(personaId, contar) {
+      if (contar) delete ignorados[personaId];
+      else ignorados[personaId] = true;
+      guardar('ignorados');
+    }
+
+    function seleccionarTodos(contar) {
+      // Respeta el filtro del buscador: afecta solo a los que se ven
+      const filtro = document.getElementById('buscador').value.toLowerCase();
+      personas
+        .filter((p) => p.nombre.toLowerCase().includes(filtro))
+        .forEach((p) => {
+          if (contar) delete ignorados[p.id];
+          else ignorados[p.id] = true;
+        });
+      guardar('ignorados');
+    }
+
+    async function guardar(que) {
+      const estado = document.getElementById('estadoGuardado');
+      const destinos = {
+        preferencias: ['/api/preferencias', preferencias],
+        interjurisdiccional: ['/api/interjurisdiccional', interjurisdiccional],
+        ignorados: ['/api/ignorados', ignorados],
+      };
+      const [endpoint, body] = destinos[que];
+
+      estado.textContent = 'Guardando...';
+      estado.className = 'estado-guardado';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error('save failed');
+        estado.textContent = 'Guardado ✓';
+        estado.className = 'estado-guardado ok';
+      } catch {
+        estado.textContent = 'Error al guardar';
+        estado.className = 'estado-guardado error';
+      }
+      render(document.getElementById('buscador').value);
+    }
+
+    document.getElementById('buscador').addEventListener('input', (e) => render(e.target.value));
+
+    cargarTodo();
+  </script>
+
+</body>
+
+</html>

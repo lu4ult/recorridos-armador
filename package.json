@@ -1,0 +1,14 @@
+{
+  "name": "recorridos-cet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Armado automático de recorridos de transporte para el CET (Crianza)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "preferencias": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.22.3"
+  }
+}
