@@ -1,72 +1,61 @@
 // index.js
 // Uso:
-//   node index.js   -> trae, resuelve y sube, todo en un solo paso
+//   node index.js   -> arma y sube el recorrido ACTIVO (el elegido arriba en el front)
 //
-// Las preferencias puntuales de familias se cargan solas desde
-// data/preferencias.js (o data/preferencias.example.js si el primero no
-// existe todavía) — no hace falta pasar nada por consola.
+// Cada recorrido/escenario tiene sus reglas (horario institucional, jornadas) y sus
+// requerimientos, en data/escenarios/<id>/, todo elegido y editado desde el front
+// (node server.js). Ver escenarios.js para los valores por defecto.
+// El activo se guarda en data/escenario_activo.json.
 //
 // Todo el proceso en una corrida:
 //   1) GET  /api/concurrents   -> trae las personas
 //   2) resolver()              -> arma los recorridos (ver solver.js)
-//   3) PUT  /api/recorridos    -> sube la propuesta ("Propuesta Claude")
-// También guarda una copia local en output/ por si querés revisarla o
-// comparar corridas.
+//   3) PUT  /api/recorridos    -> sube la propuesta del escenario
+// También guarda una copia local en output/<escenario>/ por si querés
+// revisarla o comparar corridas.
 
 const fs = require('fs');
 const path = require('path');
-const { CONFIG, resolver, exportarParaApi, obtenerPersonas, subirPropuesta } = require('./solver');
-
-function cargarPreferencias() {
-  // data/preferencias.json es lo que escribe el front de preferencias
-  // (server.js) — es la fuente de verdad si ya la usaste. Si no existe
-  // todavía, cae a data/preferencias.js, y de ahí al .example.js; si
-  // tampoco, sigue sin preferencias en vez de romper.
-  const json = path.join(__dirname, 'data', 'preferencias.json');
-  if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, 'utf8'));
-
-  const candidatos = [
-    path.join(__dirname, 'data', 'preferencias.js'),
-    path.join(__dirname, 'data', 'preferencias.example.js'),
-  ];
-  for (const candidato of candidatos) {
-    if (fs.existsSync(candidato)) return require(candidato);
-  }
-  return {};
-}
-
-function cargarInterjurisdiccional() {
-  // esInterjurisdiccional NO viene en la ficha de CIMBRAPP — es una key
-  // que agregamos nosotros por afuera, editable desde el front de
-  // server.js. Se persiste en data/interjurisdiccional.json como
-  // { personaId: true, ... } (solo se listan los que SÍ lo son).
-  const json = path.join(__dirname, 'data', 'interjurisdiccional.json');
-  if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, 'utf8'));
-  return {};
-}
-
-function cargarIgnorados() {
-  // data/ignorados.json lo escribe el front (checkbox "Contar" destildado):
-  // { personaId: true, ... }. Esa gente no entra al armado de recorridos.
-  const json = path.join(__dirname, 'data', 'ignorados.json');
-  if (fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, 'utf8'));
-  return {};
-}
+const verificar = require('./verificar');
+const { obtenerEscenario, resumenCategorias } = require('./escenarios');
+const { leerDato, leerReglas, leerEscenarioActivo } = require('./datosEscenario');
+const { CONFIG, aplicarEscenario, resolver, exportarParaApi, obtenerPersonas, subirPropuesta } = require('./solver');
+const { describir } = require('./indicaciones');
 
 async function main() {
-  const preferenciasPorPersona = cargarPreferencias();
-  const interjurisdiccionalPorPersona = cargarInterjurisdiccional();
+  const escenario = obtenerEscenario(leerEscenarioActivo());
+  const reglas = leerReglas(escenario.id);
+  aplicarEscenario(escenario, reglas);
+  console.log(`Recorrido activo (elegido en el front): ${escenario.titulo} -> "${escenario.nombrePropuesta}"`);
+  console.log(`  Horario institucional ${reglas.apertura} a ${reglas.cierre}; ${reglas.turnosSimples ? 'simple en turno mañana/tarde' : 'turno único'}`);
+  for (const c of resumenCategorias(CONFIG.CATEGORIAS)) {
+    console.log(`  ${c.categoria.padEnd(14)} llega ${c.llegada}, sale ${c.salida}, jornada ${c.estadia}`);
+  }
 
-  console.log('Trayendo personas desde /api/concurrents...');
+  const preferenciasPorPersona = leerDato(escenario.id, 'preferencias');
+  const interjurisdiccionalPorPersona = leerDato(escenario.id, 'interjurisdiccional');
+  const direccionesElegidas = leerDato(escenario.id, 'direcciones');
+  const ignorados = leerDato(escenario.id, 'ignorados');
+  const indicaciones = leerDato(escenario.id, 'indicaciones');
+
+  console.log('\nTrayendo personas desde /api/concurrents...');
   const todas = await obtenerPersonas();
-  const ignorados = cargarIgnorados();
   const personas = todas.filter((p) => ignorados[p.id] !== true);
-  console.log(`Recibidas ${todas.length} personas (${todas.length - personas.length} ignoradas desde el front).`);
+  console.log(`Recibidas ${todas.length} personas (${todas.length - personas.length} sin contar en este escenario).`);
+  const activas = Object.values(indicaciones).filter((i) => i.activa !== false);
+  if (activas.length) {
+    const nombrePorId = Object.fromEntries(todas.map((p) => [String(p.id), `${p.lastName || ''} ${p.firstName || ''}`.trim()]));
+    console.log(`Indicaciones guardadas (${activas.length}):`);
+    for (const i of activas) console.log(`  - ${describir(i, nombrePorId)}`);
+  }
 
-  const { rutasFinales, paraRevision, debug } = resolver(personas, {
+  console.log('Optimizando (puede tardar hasta un par de minutos)...');
+  const { rutasFinales, paraRevision, debug } = await resolver(personas, {
     preferenciasPorPersona,
     interjurisdiccionalPorPersona,
-    iteracionesLocalSearch: 1500,
+    direccionesElegidas,
+    indicaciones,
+    log: (m) => console.log('  ' + m),
   });
 
   console.log('\n--- Resumen ---');
@@ -75,8 +64,7 @@ async function main() {
   console.log(`Con dependencia_real dudosa (revisar a mano): ${debug.totalDependenciaDudosa}`);
   console.log(`Advertencias (ej. interjurisdiccional sin vehículo posible): ${debug.totalAdvertencias}`);
   console.log(`Recorridos generados en total: ${debug.totalRecorridos}`);
-  console.log(`Costo solución greedy inicial: ${debug.costoGreedy.toFixed(1)}`);
-  console.log(`Costo solución final (post búsqueda local): ${debug.costoFinal.toFixed(1)}`);
+  console.log(`Solver: ${debug.estado} en ${debug.segundos.toFixed(1)}s, costo ${debug.objetivo.toFixed(1)}`);
 
   if (paraRevision.revisar.descartadas.length > 0) {
     console.log('\n--- Descartadas ---');
@@ -88,6 +76,14 @@ async function main() {
       console.log(`  ${d.nombre} (${d.id}): valor original = "${d.valorOriginal}" -> se asumió SIN DEPENDENCIA`);
     }
   }
+  console.log('\n--- Preferencias aplicadas (lo que el programa leyó) ---');
+  if (paraRevision.revisar.preferenciasAplicadas.length === 0) console.log('  (ninguna: no se leyó ninguna preferencia)');
+  for (const t of paraRevision.revisar.preferenciasAplicadas) console.log(`  ${t}`);
+  if (paraRevision.revisar.chequeoPreferencias.length > 0) {
+    console.log('\n--- Chequeo de preferencias en los recorridos armados ---');
+    for (const t of paraRevision.revisar.chequeoPreferencias) console.log(`  ${t}`);
+  }
+
   if (paraRevision.revisar.advertencias.length > 0) {
     console.log('\n--- Advertencias ---');
     for (const a of paraRevision.revisar.advertencias) {
@@ -95,17 +91,51 @@ async function main() {
     }
   }
 
-  const outDir = path.join(__dirname, 'output');
-  if (!fs.existsSync(outDir)) fs.mkdirSync(outDir);
+  const outDir = path.join(__dirname, 'output', escenario.id);
+  fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'recorridos_revision.json'), JSON.stringify(paraRevision, null, 2));
 
   const apiPayload = exportarParaApi(rutasFinales, { nombrePropuesta: CONFIG.NOMBRE_PROPUESTA, tenant: CONFIG.TENANT, actual: false });
   fs.writeFileSync(path.join(outDir, 'recorridos_api_payload.json'), JSON.stringify(apiPayload, null, 2));
   console.log(`\nCopia local guardada en ${path.relative(__dirname, outDir)}/`);
 
+  // Verificación independiente del resultado (recalcula tiempos y reglas)
+  console.log('\n--- Verificación independiente ---');
+  const { errores } = await verificar(rutasFinales);
+
+  // Resumen para el front (panel "Último armado"): se guarda antes de subir y se actualiza con el resultado
+  const conIngreso = new Set();
+  const conEgreso = new Set();
+  for (const r of rutasFinales) for (const p of r.paradas) (r.tipo === 'INGRESO' ? conIngreso : conEgreso).add(p.personaId);
+  const resumen = {
+    fecha: new Date().toISOString(),
+    nombrePropuesta: CONFIG.NOMBRE_PROPUESTA,
+    personas: debug.totalPersonasProcesadas,
+    cubiertas: [...conIngreso].filter((id) => conEgreso.has(id)).length,
+    recorridos: {
+      total: rutasFinales.length,
+      ingreso: rutasFinales.filter((r) => r.tipo === 'INGRESO').length,
+      egreso: rutasFinales.filter((r) => r.tipo === 'EGRESO').length,
+    },
+    solver: { estado: debug.estado, segundos: Math.round(debug.segundos) },
+    indicacionesActivas: activas.length,
+    verificacion: errores,
+    subida: { estado: 'subiendo' },
+  };
+  const guardarResumen = () => fs.writeFileSync(path.join(outDir, 'ultimo_armado.json'), JSON.stringify(resumen, null, 2));
+  guardarResumen();
+
   console.log(`\nSubiendo propuesta "${CONFIG.NOMBRE_PROPUESTA}" a /api/recorridos...`);
-  const respuesta = await subirPropuesta(apiPayload);
-  console.log('Listo ->', respuesta);
+  try {
+    const respuesta = await subirPropuesta(apiPayload);
+    resumen.subida = { estado: 'ok', fecha: new Date().toISOString() };
+    guardarResumen();
+    console.log('Listo ->', respuesta);
+  } catch (err) {
+    resumen.subida = { estado: 'error', error: err.message };
+    guardarResumen();
+    throw err;
+  }
 }
 
 main().catch((err) => {

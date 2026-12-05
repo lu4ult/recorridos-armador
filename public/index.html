@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>Preferencias de recorridos — CRIANZA</title>
+  <title>Preferencias de recorridos</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
@@ -234,10 +234,335 @@
       background: #2559c9;
     }
 
+    .sel {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sel select {
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      max-width: 130px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .dir-bloque {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .dir-bloque:last-child {
+      margin-bottom: 0;
+    }
+
+    .dir-titulo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .uso {
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .uso.sin-uso {
+      color: var(--text-muted);
+      background: var(--chip-bg);
+    }
+
+    .chip.inactiva {
+      background: var(--chip-bg);
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .escenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      background: var(--primary-light);
+    }
+
+    .escenario-bar label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .escenario-bar select {
+      padding: 6px 10px;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--card);
+    }
+
+    .escenario-info {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .reglas {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      align-items: flex-end;
+      padding-top: 10px;
+      border-top: 1px solid rgba(47, 111, 237, 0.25);
+    }
+
+    .reglas fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .reglas legend {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      padding: 0;
+      margin-bottom: 4px;
+    }
+
+    .reglas label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .reglas input[type="time"],
+    .reglas input[type="number"] {
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      width: 92px;
+      background: var(--card);
+    }
+
+    .reglas input[type="number"] {
+      width: 70px;
+    }
+
+    .reglas label.check {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .ventanas {
+      width: 100%;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ventanas b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .ventanas .error {
+      color: var(--danger);
+    }
+
     .vacio {
       text-align: center;
       color: var(--text-muted);
       padding: 60px 0;
+    }
+    .indicaciones {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .indicaciones h2 {
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+
+    .indicaciones .ayuda {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: 0 0 8px;
+    }
+
+    .indicaciones textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 54px;
+      font: inherit;
+      font-size: 14px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    .indicaciones .acciones {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .indicaciones button {
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+    }
+
+    .indicaciones button.principal {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .indicaciones button:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
+    .propuesta {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .propuesta ul,
+    .lista-indicaciones {
+      margin: 6px 0;
+      padding-left: 18px;
+    }
+
+    .propuesta .error,
+    .indicaciones .error {
+      color: var(--danger);
+    }
+
+    .lista-indicaciones {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    .lista-indicaciones li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .lista-indicaciones li.apagada span {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .lista-indicaciones li span {
+      flex: 1;
+    }
+
+    .lista-indicaciones button {
+      padding: 2px 8px;
+    }
+    .armado .linea {
+      font-size: 14px;
+      margin: 0 0 6px;
+    }
+
+    .armado .linea .ok {
+      color: #1e8e3e;
+    }
+
+    .armado details {
+      border-top: 1px solid var(--border);
+      padding: 6px 0;
+      font-size: 14px;
+    }
+
+    .armado summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .armado summary .cuenta {
+      display: inline-block;
+      min-width: 18px;
+      padding: 0 6px;
+      margin-left: 4px;
+      border-radius: 9px;
+      background: var(--chip-bg);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .armado details.grave summary .cuenta {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .armado ul {
+      margin: 6px 0 2px;
+      padding-left: 18px;
+    }
+
+    .armado li {
+      margin: 3px 0;
+    }
+
+    .armado li .detalle {
+      color: var(--text-muted);
+    }
+
+    .armado h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
   </style>
 </head>
@@ -246,10 +571,62 @@
 
   <header>
     <h1>Preferencias de recorridos</h1>
-    <p>Configurá pedidos de familias (horarios de ingreso/egreso) — son <strong>obligatorios</strong>, el solver no arma
-      un recorrido que los incumpla. Se guardan solos, sin botón — quedan en <code>data/preferencias.json</code>, listo
-      para que <code>node index.js</code> los use. Destildá <strong>Contar</strong> para ignorar a alguien en los
-      recorridos.</p>
+    <p>Configurá pedidos de familias (horarios de recogida / salida / llegada) — son <strong>obligatorios</strong>, el
+      solver no arma un recorrido que los incumpla. Si una persona tiene varias direcciones, elegí dónde se la
+      <strong>busca</strong> y dónde se la <strong>deja</strong>; las preferencias y el
+      flag interjurisdiccional se cargan en cada dirección. Se guardan solos, sin botón — quedan en
+      <code>data/escenarios/&lt;recorrido&gt;/</code>. Destildá <strong>Contar</strong> para ignorar a alguien en
+      ese recorrido. Cada recorrido tiene sus propios requerimientos: lo que cambies acá solo afecta al elegido,
+      y el elegido es el que arma <code>node index.js</code>.</p>
+    <div class="escenario-bar">
+      <label for="escenario">Recorrido activo:</label>
+      <select id="escenario"></select>
+      <span class="escenario-info" id="escenarioInfo"></span>
+      <form class="reglas" id="formReglas" onsubmit="return false">
+        <fieldset>
+          <legend>Horario institucional</legend>
+          <label>Apertura<input type="time" name="apertura" /></label>
+          <label>Cierre<input type="time" name="cierre" /></label>
+          <label title="Cuántos minutos antes de su horario de entrada puede llegar un recorrido (esperan)">Llegar antes (min)<input type="number" name="llegadaAnticipadaMin" min="0" step="5" /></label>
+          <label title="Cada cuántos minutos puede salir un recorrido del CET. Con 10: 7:00, 7:10, 7:20... Más fino = más recorridos llegan justo a horario (y el armado tarda un poco más). Tiene que dividir a 60.">Salidas cada (min)<input type="number" name="salidasCadaMin" min="5" max="60" step="5" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Jornada simple</legend>
+          <label>Horas<input type="number" name="SIMPLE.horas" min="0.5" step="0.5" /></label>
+          <label title="Cuánto se puede acortar la jornada como máximo. La simple no se acorta nunca (0). Acortarla tiene costo: solo se hace si no queda otra">Se puede acortar (min)<input type="number" name="SIMPLE.margenMin" min="0" step="15" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Jornada completa</legend>
+          <label>Horas<input type="number" name="COMPLETA.horas" min="0.5" step="0.5" /></label>
+          <label title="Cuánto se puede acortar la jornada como máximo. La simple no se acorta nunca (0). Acortarla tiene costo: solo se hace si no queda otra">Se puede acortar (min)<input type="number" name="COMPLETA.margenMin" min="0" step="15" /></label>
+        </fieldset>
+        <label class="check" title="Tildado: la simple va en turno mañana (desde la apertura) o tarde (hasta el cierre), según la ficha. Destildado: turno único, en cualquier lugar de la franja.">
+          <input type="checkbox" name="turnosSimples" /> Simple en turnos mañana / tarde
+        </label>
+        <label class="check" title="Tildado: cada vehículo hace un ingreso que llega con la apertura y un egreso que sale con el cierre, aunque vaya con poca gente.">
+          <input type="checkbox" name="todosEnPuntas" /> Empezar y terminar con todos los vehículos
+        </label>
+        <label id="campoCorrimiento" title="Cuánto se puede correr el turno simple manteniendo la jornada completa. Con 60: la mañana va de 8-12 hasta 9-13 y la tarde de 12-16 hasta 11-15. La mayoría queda en el horario principal.">Correr el turno hasta (min)<input type="number" name="corrimientoTurnoMin" min="0" step="15" /></label>
+        <div class="ventanas" id="ventanas"></div>
+      </form>
+    </div>
+    <section class="indicaciones armado">
+      <h2>Último armado <button type="button" id="btnActualizarArmado" title="Volver a leer el resultado (después de correr node index.js)">Actualizar</button></h2>
+      <div id="ultimoArmado" class="ayuda">Cargando…</div>
+    </section>
+    <section class="indicaciones">
+      <h2>Indicaciones</h2>
+      <p class="ayuda">Escribí con tus palabras qué querés que haga el armado (por ejemplo: <em>"el ingreso de las 11 con dos personas, sacalo"</em>).
+        Claude lo traduce a una indicación, te muestra qué entendió y, si confirmás, queda guardada para este recorrido:
+        el armado la respeta siempre, hasta que la apagues o la borres.</p>
+      <textarea id="textoIndicacion" placeholder="¿Qué querés cambiar?"></textarea>
+      <div class="acciones">
+        <button type="button" class="principal" id="btnInterpretar">Interpretar</button>
+        <span id="estadoIndicacion" class="ayuda"></span>
+      </div>
+      <div id="propuesta"></div>
+      <ul class="lista-indicaciones" id="listaIndicaciones"></ul>
+    </section>
   </header>
 
   <div class="toolbar">
@@ -267,8 +644,8 @@
           <th style="width:20%">Persona</th>
           <th style="width:10%">Jornada</th>
           <th style="width:12%">Dependencia</th>
-          <th style="width:14%">Interjurisdiccional</th>
-          <th>Preferencias</th>
+          <th style="width:16%">Direcciones</th>
+          <th>Por dirección: interjurisdiccional y preferencias</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -277,42 +654,168 @@
   </main>
 
   <script>
+    // sentido: en qué dirección aplica (ingreso = donde se la busca, egreso = donde se la deja)
     const TIPOS = [
-      { valor: 'INGRESO_ANTES', label: 'Ingreso antes de' },
-      { valor: 'INGRESO_DESPUES', label: 'Ingreso después de' },
-      { valor: 'EGRESO_ANTES', label: 'Egreso antes de' },
-      { valor: 'EGRESO_DESPUES', label: 'Egreso después de' },
+      { valor: 'INGRESO_ANTES', label: 'Recogida antes de', sentido: 'ingreso' },
+      { valor: 'INGRESO_DESPUES', label: 'Recogida después de', sentido: 'ingreso' },
+      { valor: 'EGRESO_ANTES', label: 'Salida del CET antes de', sentido: 'egreso' },
+      { valor: 'EGRESO_DESPUES', label: 'Salida del CET después de', sentido: 'egreso' },
+      { valor: 'LLEGADA_ANTES', label: 'Llegada al destino antes de', sentido: 'egreso' },
+      { valor: 'LLEGADA_DESPUES', label: 'Llegada al destino después de', sentido: 'egreso' },
     ];
 
+    let escenarios = []; // [{ id, titulo, nombrePropuesta }]
+    let escenario = null; // id del escenario que se está editando
     let personas = [];
-    let preferencias = {};
-    let interjurisdiccional = {};
+    // Todo lo de abajo es del escenario elegido:
+    let preferencias = {}; // { `${personaId}#${indice}`: [{ tipo, valor }] }
+    let interjurisdiccional = {}; // { `${personaId}#${indice}`: true } solo los que SÍ lo son
     let ignorados = {}; // { personaId: true } solo para los que se IGNORAN
+    let direcciones = {}; // { personaId: { ingreso: idx, egreso: idx } } (sin dato = la primera)
+    let indicaciones = {}; // { id: indicacion } pedidos que el armado respeta siempre
+    let propuesta = null; // lo que devolvió Claude, esperando confirmación
+
+    const clave = (id, idx) => `${id}#${idx}`;
+    const urlDato = (que) => `/api/escenarios/${encodeURIComponent(escenario)}/${que}`;
+
+    function mostrarError(texto) {
+      document.getElementById('tbody').innerHTML = '';
+      document.getElementById('vacio').style.display = 'block';
+      document.getElementById('vacio').textContent = texto;
+    }
 
     async function cargarTodo() {
-      const [resPersonas, resPreferencias, resInterjurisdiccional, resIgnorados] = await Promise.all([
+      const [resEscenarios, resPersonas, resActivo] = await Promise.all([
+        fetch('/api/escenarios'),
         fetch('/api/personas'),
-        fetch('/api/preferencias'),
-        fetch('/api/interjurisdiccional'),
-        fetch('/api/ignorados'),
+        fetch('/api/escenario-activo'),
       ]);
+      if (!resPersonas.ok) return mostrarError('No pude traer las personas desde CIMBRAPP. Revisá la consola del servidor.');
+      escenarios = await resEscenarios.json();
+      personas = await resPersonas.json();
+      const { id: activo } = await resActivo.json();
 
-      if (!resPersonas.ok) {
-        document.getElementById('tbody').innerHTML = '';
-        document.getElementById('vacio').style.display = 'block';
-        document.getElementById('vacio').textContent = 'No pude traer las personas desde CIMBRAPP. Revisá la consola del servidor.';
+      const select = document.getElementById('escenario');
+      select.innerHTML = escenarios.map((e) => `<option value="${e.id}">${e.titulo}</option>`).join('');
+      select.value = activo;
+      select.addEventListener('change', async () => {
+        // El elegido acá es el que arma node index.js
+        await fetch('/api/escenario-activo', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: select.value }),
+        });
+        await cargarEscenario(select.value);
+      });
+      await cargarEscenario(activo);
+    }
+
+    async function cargarEscenario(id) {
+      escenario = id;
+      const e = escenarios.find((x) => x.id === id);
+      document.getElementById('escenarioInfo').innerHTML =
+        `<code>node index.js</code> arma y sube <strong>"${e.nombrePropuesta}"</strong>.`;
+      document.title = `Preferencias — ${e.titulo}`;
+
+      const [r, p, i, ig, d, ind] = await Promise.all(
+        ['reglas', 'preferencias', 'interjurisdiccional', 'ignorados', 'direcciones', 'indicaciones'].map((que) => fetch(urlDato(que)).then((x) => x.json())),
+      );
+      if (escenario !== id) return; // cambiaron de escenario mientras cargaba
+      pintarReglas(r.reglas);
+      pintarVentanas(r.ventanas, r.errores);
+      preferencias = p;
+      interjurisdiccional = i;
+      ignorados = ig;
+      direcciones = d;
+      indicaciones = ind;
+      propuesta = null;
+      pintarIndicaciones();
+      cargarUltimoArmado();
+
+      // Formato viejo (solo por personaId) = dirección 0. Se migra acá; se persiste en el próximo guardado.
+      for (const p of personas) {
+        if (preferencias[p.id] && !preferencias[clave(p.id, 0)]) preferencias[clave(p.id, 0)] = preferencias[p.id];
+        delete preferencias[p.id];
+        if (interjurisdiccional[p.id] === true) interjurisdiccional[clave(p.id, 0)] = true;
+        delete interjurisdiccional[p.id];
+      }
+      document.getElementById('estadoGuardado').textContent = '';
+      render(document.getElementById('buscador').value);
+    }
+
+    // ---- Reglas del recorrido (horario institucional y jornadas) ----
+    const formReglas = document.getElementById('formReglas');
+    const campo = (n) => formReglas.elements[n];
+    const NOMBRES_CATEGORIA = { 'SIMPLE|MAÑANA': 'Simple mañana', 'SIMPLE|TARDE': 'Simple tarde', SIMPLE: 'Simple', COMPLETA: 'Completa' };
+
+    function pintarReglas(r) {
+      campo('apertura').value = r.apertura;
+      campo('cierre').value = r.cierre;
+      campo('llegadaAnticipadaMin').value = r.llegadaAnticipadaMin;
+      campo('turnosSimples').checked = r.turnosSimples;
+      campo('corrimientoTurnoMin').value = r.corrimientoTurnoMin;
+      campo('salidasCadaMin').value = r.salidasCadaMin;
+      campo('todosEnPuntas').checked = r.todosEnPuntas;
+      document.getElementById('campoCorrimiento').style.display = r.turnosSimples ? '' : 'none';
+      for (const j of ['SIMPLE', 'COMPLETA']) {
+        campo(`${j}.horas`).value = r.jornadas[j].horas;
+        campo(`${j}.margenMin`).value = r.jornadas[j].margenMin;
+      }
+    }
+
+    function leerReglasDelForm() {
+      const num = (n) => Number(campo(n).value);
+      return {
+        apertura: campo('apertura').value,
+        cierre: campo('cierre').value,
+        llegadaAnticipadaMin: num('llegadaAnticipadaMin'),
+        turnosSimples: campo('turnosSimples').checked,
+        corrimientoTurnoMin: num('corrimientoTurnoMin'),
+        salidasCadaMin: num('salidasCadaMin'),
+        todosEnPuntas: campo('todosEnPuntas').checked,
+        jornadas: {
+          SIMPLE: { horas: num('SIMPLE.horas'), margenMin: num('SIMPLE.margenMin') },
+          COMPLETA: { horas: num('COMPLETA.horas'), margenMin: num('COMPLETA.margenMin') },
+        },
+      };
+    }
+
+    function pintarVentanas(ventanas, errores) {
+      const el = document.getElementById('ventanas');
+      if (errores && errores.length) {
+        el.innerHTML = errores.map((x) => `<div class="error">⚠ ${x} — no se guardó</div>`).join('');
         return;
       }
-
-      personas = await resPersonas.json();
-      preferencias = await resPreferencias.json();
-      interjurisdiccional = await resInterjurisdiccional.json();
-      ignorados = await resIgnorados.json();
-      render();
+      el.innerHTML = 'Así queda: ' + ventanas
+        .map((v) => `<b>${NOMBRES_CATEGORIA[v.categoria] || v.categoria}</b> llega ${v.llegada}, sale ${v.salida}, jornada ${v.estadia}`)
+        .join('  ·  ');
     }
+
+    formReglas.addEventListener('change', async () => {
+      document.getElementById('campoCorrimiento').style.display = campo('turnosSimples').checked ? '' : 'none';
+      const estado = document.getElementById('estadoGuardado');
+      estado.textContent = 'Guardando...';
+      estado.className = 'estado-guardado';
+      const res = await fetch(urlDato('reglas'), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(leerReglasDelForm()),
+      });
+      const body = await res.json().catch(() => ({}));
+      pintarVentanas(body.ventanas, body.errores || (res.ok ? [] : ['Error al guardar']));
+      estado.textContent = res.ok ? 'Guardado ✓' : 'Error al guardar';
+      estado.className = `estado-guardado ${res.ok ? 'ok' : 'error'}`;
+    });
 
     function labelTipo(tipo) {
       return (TIPOS.find((t) => t.valor === tipo) || {}).label || tipo;
+    }
+
+    // Índice de la dirección usada para 'ingreso' o 'egreso' (la primera si no se eligió o ya no existe)
+    function direccionUsada(p, sentido) {
+      const e = direcciones[p.id] || {};
+      const i = Number.isInteger(e[sentido]) ? e[sentido] : 0;
+      return p.direcciones.some((d) => d.indice === i) ? i : 0;
     }
 
     function render(filtro = '') {
@@ -330,29 +833,80 @@
       tbody.innerHTML = filtradas.map((p) => filaHtml(p)).join('');
 
       filtradas.forEach((p) => {
-        const form = document.getElementById(`form-${p.id}`);
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const tipo = form.querySelector('select').value;
-          const valor = form.querySelector('input[type="time"]').value;
-          if (!valor) return;
-          agregarPreferencia(p.id, tipo, valor);
+        p.direcciones.forEach((d) => {
+          const form = document.getElementById(`form-${p.id}-${d.indice}`);
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const tipo = form.querySelector('select').value;
+            const valor = form.querySelector('input[type="time"]').value;
+            if (!valor) return;
+            agregarPreferencia(p.id, d.indice, tipo, valor);
+          });
         });
       });
     }
 
-    function filaHtml(p) {
-      const prefs = preferencias[p.id] || [];
+    function opcionesDirecciones(p, seleccionada) {
+      return p.direcciones
+        .map((d) => `<option value="${d.indice}" ${d.indice === seleccionada ? 'selected' : ''}>${d.etiqueta}</option>`)
+        .join('');
+    }
+
+    function selectoresHtml(p) {
+      if (p.direcciones.length === 0) return '<span class="muted">Sin dirección</span>';
+      if (p.direcciones.length === 1) return `<span class="muted">${p.direcciones[0].etiqueta}</span>`;
+      return `
+        <label class="sel">Se busca en
+          <select onchange="elegirDireccion('${p.id}', 'ingreso', this.value)">${opcionesDirecciones(p, direccionUsada(p, 'ingreso'))}</select>
+        </label>
+        <label class="sel">Se deja en
+          <select onchange="elegirDireccion('${p.id}', 'egreso', this.value)">${opcionesDirecciones(p, direccionUsada(p, 'egreso'))}</select>
+        </label>`;
+    }
+
+    function bloqueDireccionHtml(p, d) {
+      const usadaIngreso = direccionUsada(p, 'ingreso');
+      const usadaEgreso = direccionUsada(p, 'egreso');
+      const usos = [];
+      if (usadaIngreso === d.indice) usos.push('se busca acá');
+      if (usadaEgreso === d.indice) usos.push('se deja acá');
+
+      const prefs = preferencias[clave(p.id, d.indice)] || [];
       const chips = prefs
-        .map(
-          (pref, idx) => `
-      <span class="chip">
+        .map((pref, i) => {
+          const def = TIPOS.find((t) => t.valor === pref.tipo) || {};
+          const aplica = (def.sentido === 'ingreso' ? usadaIngreso : usadaEgreso) === d.indice;
+          const aviso = aplica ? '' : ' title="No se usa: esta dirección no es la elegida para ese sentido"';
+          return `
+      <span class="chip ${aplica ? '' : 'inactiva'}"${aviso}>
         ${labelTipo(pref.tipo)} ${pref.valor}
-        <button type="button" onclick="quitarPreferencia('${p.id}', ${idx})" title="Quitar">×</button>
-      </span>`
-        )
+        <button type="button" onclick="quitarPreferencia('${p.id}', ${d.indice}, ${i})" title="Quitar">×</button>
+      </span>`;
+        })
         .join('');
 
+      return `
+      <div class="dir-bloque">
+        <div class="dir-titulo">
+          <strong>${d.etiqueta}</strong>
+          <span class="uso ${usos.length ? '' : 'sin-uso'}">${usos.length ? usos.join(' · ') : 'no se usa'}</span>
+          <label class="check-interjur">
+            <input type="checkbox" ${interjurisdiccional[clave(p.id, d.indice)] === true ? 'checked' : ''} onchange="toggleInterjurisdiccional('${p.id}', ${d.indice}, this.checked)" />
+            Interjurisdiccional
+          </label>
+        </div>
+        <div class="chips">${chips}</div>
+        <form id="form-${p.id}-${d.indice}" class="agregar-form">
+          <select>
+            ${TIPOS.map((t) => `<option value="${t.valor}">${t.label}</option>`).join('')}
+          </select>
+          <input type="time" required />
+          <button type="submit">Agregar</button>
+        </form>
+      </div>`;
+    }
+
+    function filaHtml(p) {
       const badgeDependencia = p.dependencia_real === 'CON DEPENDENCIA'
         ? '<span class="badge con-dependencia">Con dependencia</span>'
         : '<span class="badge">Sin dependencia</span>';
@@ -365,41 +919,38 @@
       <td><strong>${p.nombre}</strong></td>
       <td>${p.jornada}</td>
       <td>${badgeDependencia}</td>
-      <td>
-        <label class="check-interjur">
-          <input type="checkbox" ${interjurisdiccional[p.id] === true ? 'checked' : ''} onchange="toggleInterjurisdiccional('${p.id}', this.checked)" />
-          Interjurisdiccional
-        </label>
-      </td>
-      <td>
-        <div class="chips">${chips}</div>
-        <form id="form-${p.id}" class="agregar-form">
-          <select>
-            ${TIPOS.map((t) => `<option value="${t.valor}">${t.label}</option>`).join('')}
-          </select>
-          <input type="time" required />
-          <button type="submit">Agregar</button>
-        </form>
-      </td>
+      <td>${selectoresHtml(p)}</td>
+      <td>${p.direcciones.map((d) => bloqueDireccionHtml(p, d)).join('') || '<span class="muted">—</span>'}</td>
     </tr>`;
     }
 
-    function agregarPreferencia(personaId, tipo, valor) {
-      if (!preferencias[personaId]) preferencias[personaId] = [];
-      preferencias[personaId].push({ tipo, valor });
+    function agregarPreferencia(personaId, idx, tipo, valor) {
+      const k = clave(personaId, idx);
+      if (!preferencias[k]) preferencias[k] = [];
+      preferencias[k].push({ tipo, valor });
       guardar('preferencias');
     }
 
-    function quitarPreferencia(personaId, idx) {
-      preferencias[personaId].splice(idx, 1);
-      if (preferencias[personaId].length === 0) delete preferencias[personaId];
+    function quitarPreferencia(personaId, idx, i) {
+      const k = clave(personaId, idx);
+      preferencias[k].splice(i, 1);
+      if (preferencias[k].length === 0) delete preferencias[k];
       guardar('preferencias');
     }
 
-    function toggleInterjurisdiccional(personaId, valor) {
-      if (valor) interjurisdiccional[personaId] = true;
-      else delete interjurisdiccional[personaId];
+    function toggleInterjurisdiccional(personaId, idx, valor) {
+      const k = clave(personaId, idx);
+      if (valor) interjurisdiccional[k] = true;
+      else delete interjurisdiccional[k];
       guardar('interjurisdiccional');
+    }
+
+    function elegirDireccion(personaId, sentido, valor) {
+      const e = { ...(direcciones[personaId] || {}), [sentido]: Number(valor) };
+      // Solo se guarda lo que se aparta de la primera dirección
+      if ((e.ingreso || 0) === 0 && (e.egreso || 0) === 0) delete direcciones[personaId];
+      else direcciones[personaId] = { ingreso: e.ingreso || 0, egreso: e.egreso || 0 };
+      guardar('direcciones');
     }
 
     function toggleContar(personaId, contar) {
@@ -422,12 +973,9 @@
 
     async function guardar(que) {
       const estado = document.getElementById('estadoGuardado');
-      const destinos = {
-        preferencias: ['/api/preferencias', preferencias],
-        interjurisdiccional: ['/api/interjurisdiccional', interjurisdiccional],
-        ignorados: ['/api/ignorados', ignorados],
-      };
-      const [endpoint, body] = destinos[que];
+      const datos = { preferencias, interjurisdiccional, ignorados, direcciones, indicaciones };
+      const endpoint = urlDato(que);
+      const body = datos[que];
 
       estado.textContent = 'Guardando...';
       estado.className = 'estado-guardado';
@@ -448,6 +996,182 @@
     }
 
     document.getElementById('buscador').addEventListener('input', (e) => render(e.target.value));
+
+    // ---- Último armado: resumen y avisos del último node index.js de este recorrido ----
+    const GRUPOS_AVISO = [
+      { tipos: ['SIN_LUGAR'], titulo: 'Quedaron sin recorrido', grave: true, abierto: true },
+      { tipos: ['VEHICULO_SIN_PUNTA'], titulo: 'Vehículos que no empiezan o no terminan', grave: true, abierto: true },
+      { tipos: ['PREFERENCIA_CONTRADICTORIA', 'PREFERENCIA_SIN_USO', 'PREFERENCIA_HUERFANA'], titulo: 'Preferencias que no se aplicaron' },
+    ];
+    const MOTIVOS = {
+      INACTIVO: 'Inactiva en CIMBRAPP',
+      BAJA: 'Dada de baja en CIMBRAPP',
+      SIN_DIRECCION_UTILIZABLE: 'No tiene una dirección con ubicación en el mapa',
+    };
+    const motivoLegible = (m) => MOTIVOS[m]
+      || m.replace(/^TURNO_NO_CONTEMPLADO/, 'Turno que el armado no contempla').replace(/^JORNADA_NO_CONTEMPLADA/, 'Jornada que el armado no contempla').replace(/^DIRECCION_ELEGIDA_INVALIDA/, 'Dirección elegida inválida');
+
+    function nombreDeClave(clave) {
+      // las preferencias huérfanas vienen como "personaId#indice"
+      const p = personas.find((x) => x.id === String(clave).split('#')[0]);
+      return p ? p.nombre : clave;
+    }
+
+    function grupoHtml(titulo, items, { grave = false, abierto = false } = {}) {
+      if (!items.length) return '';
+      return `<details class="${grave ? 'grave' : ''}" ${abierto ? 'open' : ''}>
+        <summary>${esc(titulo)} <span class="cuenta">${items.length}</span></summary>
+        <ul>${items.join('')}</ul>
+      </details>`;
+    }
+
+    async function cargarUltimoArmado() {
+      const caja = document.getElementById('ultimoArmado');
+      const id = escenario;
+      let d;
+      try {
+        const res = await fetch(urlDato('ultimo-armado'));
+        d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+      } catch (err) {
+        caja.innerHTML = `<span class="error">No pude leer el último armado: ${esc(err.message)}</span>`;
+        return;
+      }
+      if (escenario !== id) return;
+      if (!d.hay) {
+        caja.innerHTML = 'Todavía no se armó este recorrido. Corré <code>node index.js</code> con este recorrido elegido.';
+        return;
+      }
+      const r = d.resumen;
+      const fecha = new Date(d.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+      const partes = [`Armado el ${esc(fecha)}`];
+      if (r) {
+        partes.push(`<strong>${r.cubiertas} de ${r.personas}</strong> personas con ingreso y egreso`);
+        partes.push(`${r.recorridos.total} recorridos (${r.recorridos.ingreso} ingresos, ${r.recorridos.egreso} egresos)`);
+        if (r.indicacionesActivas) partes.push(`${r.indicacionesActivas} indicaciones aplicadas`);
+        partes.push(r.verificacion.length ? `<span class="error">la verificación encontró ${r.verificacion.length} problemas</span>` : '<span class="ok">verificación OK</span>');
+        partes.push({
+          ok: `<span class="ok">subido a CIMBRAPP como "${esc(r.nombrePropuesta)}"</span>`,
+          error: `<span class="error">no se pudo subir: ${esc(r.subida.error)}</span>`,
+          subiendo: '<span class="error">la subida no terminó (se cortó el proceso)</span>',
+        }[r.subida.estado] || '');
+      }
+      const v = d.revisar;
+      const avisos = v.advertencias || [];
+      const usados = new Set();
+      let html = `<p class="linea">${partes.filter(Boolean).join(' · ')}</p>`;
+      for (const g of GRUPOS_AVISO) {
+        const items = avisos.filter((a) => g.tipos.includes(a.tipo));
+        items.forEach((a) => usados.add(a));
+        // los que tienen el mismo motivo van juntos en una sola línea
+        const porDetalle = new Map();
+        for (const a of items) {
+          if (!porDetalle.has(a.detalle)) porDetalle.set(a.detalle, []);
+          porDetalle.get(a.detalle).push(...a.personas.map(nombreDeClave));
+        }
+        const lineas = [...porDetalle].map(([detalle, nombres]) => `<li>${nombres.length ? `<strong>${esc(nombres.join(', '))}</strong>: ` : ''}<span class="detalle">${esc(detalle)}</span></li>`);
+        html += grupoHtml(g.titulo, lineas, g).replace(/<span class="cuenta">\d+<\/span>/, `<span class="cuenta">${items.length}</span>`);
+      }
+      const otros = avisos.filter((a) => !usados.has(a));
+      html += grupoHtml('Otros avisos', otros.map((a) => `<li><strong>${esc(a.personas.join(', '))}</strong>: <span class="detalle">${esc(a.detalle)}</span></li>`));
+      const incumple = (v.chequeoPreferencias || []).filter((t) => t.includes('✗'));
+      html += grupoHtml('Preferencias que el armado no cumplió', incumple.map((t) => `<li>${esc(t)}</li>`), { grave: true, abierto: true });
+      html += grupoHtml('No entran al armado', (v.descartadas || []).map((x) => `<li><strong>${esc(x.nombre)}</strong>: <span class="detalle">${esc(motivoLegible(x.motivo))}</span></li>`));
+      html += grupoHtml('Dependencia dudosa (se tomó como sin dependencia)', (v.dependenciaDudosa || []).map((x) => `<li><strong>${esc(x.nombre)}</strong>: <span class="detalle">dice "${esc(x.valorOriginal)}"</span></li>`));
+      html += grupoHtml('Preferencias aplicadas', (v.chequeoPreferencias || []).map((t) => `<li>${esc(t)}</li>`));
+      caja.innerHTML = html;
+    }
+
+    document.getElementById('btnActualizarArmado').addEventListener('click', cargarUltimoArmado);
+
+    // ---- Indicaciones (Claude traduce el pedido; se guardan solo si se confirman) ----
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+    function pintarIndicaciones() {
+      const lista = Object.entries(indicaciones);
+      document.getElementById('listaIndicaciones').innerHTML = lista.map(([id, i]) => `
+        <li class="${i.activa === false ? 'apagada' : ''}" title="Pedido original: ${esc(i.texto)}">
+          <input type="checkbox" ${i.activa === false ? '' : 'checked'} onchange="activarIndicacion('${esc(id)}', this.checked)" title="Destildá para apagarla sin borrarla" />
+          <span>${esc(i.legible || i.descripcion)}</span>
+          <button type="button" onclick="borrarIndicacion('${esc(id)}')" title="Borrar">✕</button>
+        </li>`).join('');
+      const caja = document.getElementById('propuesta');
+      if (!propuesta) { caja.innerHTML = ''; return; }
+      const validas = propuesta.indicaciones.filter((i) => !i.errores.length);
+      caja.innerHTML = `<div class="propuesta">
+        <div><strong>Entendí:</strong> ${esc(propuesta.entendi)}</div>
+        ${propuesta.pregunta ? `<div style="margin-top:6px"><strong>${propuesta.indicaciones.length ? 'Ojo' : 'Necesito saber'}:</strong> ${esc(propuesta.pregunta)}</div>` : ''}
+        ${propuesta.indicaciones.length ? `<ul>${propuesta.indicaciones.map((i) => `<li>${esc(i.legible)}${i.errores.length ? ` <span class="error">(no se puede guardar: ${esc(i.errores.join('; '))})</span>` : ''}</li>`).join('')}</ul>` : ''}
+        <div class="acciones">
+          ${validas.length ? `<button type="button" class="principal" onclick="confirmarPropuesta()">Confirmar y guardar</button>` : ''}
+          <button type="button" onclick="descartarPropuesta()">${validas.length ? 'Cancelar' : 'Cerrar'}</button>
+        </div>
+      </div>`;
+    }
+
+    async function interpretarIndicacion() {
+      const texto = document.getElementById('textoIndicacion').value.trim();
+      const estado = document.getElementById('estadoIndicacion');
+      const btn = document.getElementById('btnInterpretar');
+      if (!texto) return;
+      btn.disabled = true;
+      estado.className = 'ayuda';
+      estado.textContent = 'Pensando…';
+      const id = escenario;
+      try {
+        const res = await fetch(urlDato('indicaciones/interpretar'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texto }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Error');
+        if (escenario !== id) return;
+        propuesta = body;
+        estado.textContent = '';
+      } catch (err) {
+        estado.className = 'ayuda error';
+        estado.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+      pintarIndicaciones();
+    }
+
+    function confirmarPropuesta() {
+      for (const i of propuesta.indicaciones.filter((x) => !x.errores.length)) {
+        const { errores, ...limpia } = i;
+        const id = `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        indicaciones[id] = { ...limpia, creada: new Date().toISOString() };
+      }
+      propuesta = null;
+      document.getElementById('textoIndicacion').value = '';
+      guardar('indicaciones');
+      pintarIndicaciones();
+    }
+
+    function descartarPropuesta() {
+      propuesta = null;
+      pintarIndicaciones();
+    }
+
+    function activarIndicacion(id, activa) {
+      indicaciones[id].activa = activa;
+      guardar('indicaciones');
+      pintarIndicaciones();
+    }
+
+    function borrarIndicacion(id) {
+      if (!confirm(`¿Borrar la indicación "${indicaciones[id].legible || indicaciones[id].descripcion}"?`)) return;
+      delete indicaciones[id];
+      guardar('indicaciones');
+      pintarIndicaciones();
+    }
+
+    document.getElementById('btnInterpretar').addEventListener('click', interpretarIndicacion);
+    document.getElementById('textoIndicacion').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) interpretarIndicacion();
+    });
 
     cargarTodo();
   </script>

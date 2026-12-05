@@ -9,6 +9,8 @@
     "preferencias": "node server.js"
   },
   "dependencies": {
-    "express": "4.22.3"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "express": "4.22.3",
+    "highs": "^1.16.0"
   }
 }

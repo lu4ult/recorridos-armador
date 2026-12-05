@@ -3,23 +3,582 @@
     "Minibus 15+1": {
       "07:00": [
         {
-          "userID": "ShvIA9tJWLGTs8G4ktB7",
-          "text": "San Vicente Ruben",
+          "userID": "4k0nHYFzt5aNTQThokf7",
+          "text": "Velazquez Ruben",
           "hora": "07:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 29
+          "direccionesIndex": 0,
+          "duracion": 40
         },
         {
-          "userID": "EJEZp8t4cEMmn2OxZrbo",
-          "text": "Jaume Marcos",
+          "userID": "OoO8uchcJyNx7vTau4Ab",
+          "text": "Velazquez Maria",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "QCWyGLYqoz0RJ0B78Cmq",
+          "text": "Ballesteros Tony",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "VDLLaIG6OKoCkWiycKQ9",
+          "text": "Flores Agustin",
           "hora": "07:00",
           "inOrOut": "entra",
           "dependencia": true,
-          "duracion": 29
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "4P9S86vNmmLMmaonnnP5",
+          "text": "Rosas Fausto",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "rNiborfAdmQUya5KYrY0",
+          "text": "Baigorria Alejandra",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 40
+        },
+        {
+          "userID": "dLcyT1cH8adlCagNreEV",
+          "text": "Diaz Pamela Solange",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
         }
       ],
-      "07:15": [],
+      "07:30": [
+        {
+          "userID": "uieY2G2ba0ycxAdoVwRH",
+          "text": "Gamba Federico",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 1,
+          "direccionesLabel": "mamá",
+          "duracion": 30
+        },
+        {
+          "userID": "ShvIA9tJWLGTs8G4ktB7",
+          "text": "San Vicente Ruben",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "UISODr8OR9ab3jKA6FnY",
+          "text": "Morales Ivana",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "jAiKd7rWrJKr6BdqhRLP",
+          "text": "Jaure Bruno",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "M22QAX86ioqPMtFtIMbL",
+          "text": "Del Greco Marilina",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "08:00": [
+        {
+          "userID": "6pv8MrRmRrQWv5ilbLRx",
+          "text": "Cuenca Juan Gabriel",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "iSG9wMyjA5b6YEoKBJv4",
+          "text": "Ulrich Angel",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "lcMzVpnseqcA3sJCHIKK",
+          "text": "Oviedo Miguel",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "L2jlvv9WXd7RmyWOTILI",
+          "text": "Buldin Daiana",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "CIF6QdBN0cr9nrDM91qc",
+          "text": "Pereyra Facundo",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 40
+        },
+        {
+          "userID": "ah83sV0cbUb4wQzfWt0n",
+          "text": "Tirado Jorge",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "Casa",
+          "duracion": 40
+        },
+        {
+          "userID": "X8HzvdFObWg2Yi7w8lTm",
+          "text": "Promet Elizabeth",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "3yxYkkGEk6IJS96Qjfzh",
+          "text": "Weigum Luis",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "VwCQ86sKqRoQOiLX2djX",
+          "text": "Muñoz Miriam",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "Kt3YgMYwHhjgLom6Zjm2",
+          "text": "Espinosa Hugo",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        }
+      ],
+      "08:30": [],
+      "09:00": [
+        {
+          "userID": "eozzumT7t4JWeaill9bi",
+          "text": "Aybar Belen",
+          "hora": "09:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "terminal",
+          "duracion": 25
+        },
+        {
+          "userID": "8KzJ6Wd8ZJGr0ugjveWo",
+          "text": "Cordoba Lucas",
+          "hora": "09:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 25
+        }
+      ],
+      "09:30": [],
+      "10:00": [],
+      "10:30": [],
+      "11:00": [
+        {
+          "userID": "DJ17eUnUSsiLcLH0lRt4",
+          "text": "Machado Marco",
+          "hora": "11:00",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "MXfcaW4md1uMGYSepBqz",
+          "text": "Campodónico Lucas",
+          "hora": "11:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "11:30": [
+        {
+          "userID": "QZlKMS1pQg0KyLfa8Ubg",
+          "text": "Giles Cristian",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 15
+        },
+        {
+          "userID": "U8Kg0QjHcSFzn5aRZpIG",
+          "text": "Suarez Noelia",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 1,
+          "direccionesLabel": "tia",
+          "duracion": 15
+        }
+      ],
+      "12:00": [
+        {
+          "userID": "ItQI9zUU9VCIPM4weXkc",
+          "text": "Gimenez Axel",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 30
+        },
+        {
+          "userID": "jAiKd7rWrJKr6BdqhRLP",
+          "text": "Jaure Bruno",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "M22QAX86ioqPMtFtIMbL",
+          "text": "Del Greco Marilina",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "12:30": [
+        {
+          "userID": "6sxCD5aODNdJFbuRtnxZ",
+          "text": "Baez Rocio",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "Casa",
+          "duracion": 30
+        },
+        {
+          "userID": "ydoM8CpP1G5wHbqJ21rX",
+          "text": "Fernández Castello Agostina",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 30
+        },
+        {
+          "userID": "UISODr8OR9ab3jKA6FnY",
+          "text": "Morales Ivana",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "13:00": [],
+      "13:30": [],
+      "14:00": [],
+      "14:30": [
+        {
+          "userID": "OoO8uchcJyNx7vTau4Ab",
+          "text": "Velazquez Maria",
+          "hora": "14:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "4k0nHYFzt5aNTQThokf7",
+          "text": "Velazquez Ruben",
+          "hora": "14:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "dIic9KuX70pzpUsUaxpG",
+          "text": "Urquiza Gomez Iván",
+          "hora": "14:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        }
+      ],
+      "15:00": [],
+      "15:30": [
+        {
+          "userID": "Y6vAT2sGjiyGMi2AUh2j",
+          "text": "Becerra Patricia",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "AOFDSEWKOM0s0UWPKWyY",
+          "text": "Morales Pablo",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "ShvIA9tJWLGTs8G4ktB7",
+          "text": "San Vicente Ruben",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "Eob3rNPZxgRNIyFJ5fOS",
+          "text": "Rodriguez Maite",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "WF8vFZ0HvucUWR4SBroE",
+          "text": "Buss Kevin",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "UTFpLMcw2C5AWglxYYHh",
+          "text": "Serrano Enrique",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "eozzumT7t4JWeaill9bi",
+          "text": "Aybar Belen",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "terminal",
+          "duracion": 45
+        }
+      ],
+      "16:00": [
+        {
+          "userID": "QZlKMS1pQg0KyLfa8Ubg",
+          "text": "Giles Cristian",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "AZIVfWCkaOxpe5NIyeik",
+          "text": "Galdame Daiana",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "VwCQ86sKqRoQOiLX2djX",
+          "text": "Muñoz Miriam",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "X8HzvdFObWg2Yi7w8lTm",
+          "text": "Promet Elizabeth",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "ah83sV0cbUb4wQzfWt0n",
+          "text": "Tirado Jorge",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "Casa",
+          "duracion": 50
+        },
+        {
+          "userID": "L2jlvv9WXd7RmyWOTILI",
+          "text": "Buldin Daiana",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "uHoiNqMifozSPAXJfH0i",
+          "text": "Videla Fany",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa 513",
+          "duracion": 50
+        },
+        {
+          "userID": "YxQ0Ii06cSW9fioBV6zt",
+          "text": "Alfonzo Karen Vanesa",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "fcSTaEOpSbfsHki8PDoN",
+          "text": "Palavecino Jonathan",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "U2St3cSM4sjw3h7eL2Op",
+          "text": "Almada Lautaro",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "6pv8MrRmRrQWv5ilbLRx",
+          "text": "Cuenca Juan Gabriel",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "iSG9wMyjA5b6YEoKBJv4",
+          "text": "Ulrich Angel",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 50
+        },
+        {
+          "userID": "Kt3YgMYwHhjgLom6Zjm2",
+          "text": "Espinosa Hugo",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 50
+        }
+      ]
+    },
+    "Furgon": {
+      "07:00": [
+        {
+          "userID": "JDbhSPiuvw9hZbAR2cal",
+          "text": "Dominguez Maia",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "ItQI9zUU9VCIPM4weXkc",
+          "text": "Gimenez Axel",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 45
+        }
+      ],
       "07:30": [
         {
           "userID": "y4D5seH6PKfqUrtwIyz1",
@@ -27,31 +586,17 @@
           "hora": "07:30",
           "inOrOut": "entra",
           "dependencia": true,
-          "duracion": 72
+          "direccionesIndex": 0,
+          "duracion": 45
         },
         {
-          "userID": "dOdR7NA9i73yUl2lwrvB",
-          "text": "Soto Alejo",
+          "userID": "e0JRESG9JjboZyXmUHd1",
+          "text": "Bazan Belen",
           "hora": "07:30",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "DJ17eUnUSsiLcLH0lRt4",
-          "text": "Machado Marco",
-          "hora": "07:30",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "gMvNbDmvm9PuubLANeEL",
-          "text": "Villavicencio Gabriela",
-          "hora": "07:30",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
+          "direccionesIndex": 0,
+          "duracion": 45
         },
         {
           "userID": "UTFpLMcw2C5AWglxYYHh",
@@ -59,733 +604,800 @@
           "hora": "07:30",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 72
+          "direccionesIndex": 0,
+          "duracion": 45
         },
         {
-          "userID": "UISODr8OR9ab3jKA6FnY",
-          "text": "Morales Ivana",
+          "userID": "6sxCD5aODNdJFbuRtnxZ",
+          "text": "Baez Rocio",
           "hora": "07:30",
           "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "Casa",
+          "duracion": 45
         },
         {
-          "userID": "cB94C0soMXLYeLbsvcl8",
-          "text": "Luna Yanira",
+          "userID": "ydoM8CpP1G5wHbqJ21rX",
+          "text": "Fernández Castello Agostina",
           "hora": "07:30",
           "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 45
         },
         {
-          "userID": "X8HzvdFObWg2Yi7w8lTm",
-          "text": "Promet Elizabeth",
+          "userID": "Y6vAT2sGjiyGMi2AUh2j",
+          "text": "Becerra Patricia",
           "hora": "07:30",
           "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "ah83sV0cbUb4wQzfWt0n",
-          "text": "Tirado Jorge",
-          "hora": "07:30",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 72
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
         }
       ],
-      "07:45": [],
-      "08:00": [],
-      "08:15": [],
-      "08:30": [],
-      "08:45": [],
-      "09:00": [],
-      "09:15": [],
-      "09:30": [],
-      "09:45": [],
-      "10:00": [],
-      "10:15": [],
-      "10:30": [],
-      "10:45": [],
-      "11:00": [],
-      "11:15": [],
-      "11:30": [],
-      "11:45": [],
-      "12:00": [],
-      "12:15": [],
-      "12:30": [],
-      "12:45": [],
-      "13:00": [],
-      "13:15": [],
-      "13:30": [],
-      "13:45": [],
-      "14:00": [],
-      "14:15": [],
-      "14:30": [
-        {
-          "userID": "y4D5seH6PKfqUrtwIyz1",
-          "text": "Otero Sofia",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 58
-        },
-        {
-          "userID": "DJ17eUnUSsiLcLH0lRt4",
-          "text": "Machado Marco",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        },
-        {
-          "userID": "tUgAyihurVpJLxrmSk1Q",
-          "text": "Martinez Wanda",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        },
-        {
-          "userID": "4k0nHYFzt5aNTQThokf7",
-          "text": "Velazquez Ruben",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        },
-        {
-          "userID": "UTFpLMcw2C5AWglxYYHh",
-          "text": "Serrano Enrique",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        },
-        {
-          "userID": "UISODr8OR9ab3jKA6FnY",
-          "text": "Morales Ivana",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        },
-        {
-          "userID": "QZlKMS1pQg0KyLfa8Ubg",
-          "text": "Giles Cristian",
-          "hora": "14:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 58
-        }
-      ],
-      "14:45": [],
-      "15:00": [],
-      "15:15": [],
-      "15:30": [
-        {
-          "userID": "VwCQ86sKqRoQOiLX2djX",
-          "text": "Muñoz Miriam",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "CIF6QdBN0cr9nrDM91qc",
-          "text": "Pereyra Facundo",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "OoO8uchcJyNx7vTau4Ab",
-          "text": "Velazquez Maria",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 72
-        },
-        {
-          "userID": "4P9S86vNmmLMmaonnnP5",
-          "text": "Rosas Fausto",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 72
-        },
-        {
-          "userID": "07j0xvOofoi22nJyrGg2",
-          "text": "Suquia Axel",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 72
-        }
-      ],
-      "15:45": [],
-      "16:00": []
-    },
-    "Furgon": {
-      "07:00": [
-        {
-          "userID": "Eob3rNPZxgRNIyFJ5fOS",
-          "text": "Rodriguez Maite",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "jAiKd7rWrJKr6BdqhRLP",
-          "text": "Jaure Bruno",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "3yxYkkGEk6IJS96Qjfzh",
-          "text": "Weigum Luis",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 59
-        },
-        {
-          "userID": "0NstyTW5o1JGA7l2Y33Z",
-          "text": "Gijena Alejandro",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "tSngId6w2T638EKmQsZC",
-          "text": "Lobo Leonela",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "tUgAyihurVpJLxrmSk1Q",
-          "text": "Martinez Wanda",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 59
-        },
-        {
-          "userID": "OoO8uchcJyNx7vTau4Ab",
-          "text": "Velazquez Maria",
-          "hora": "07:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 59
-        }
-      ],
-      "07:15": [],
-      "07:30": [],
-      "07:45": [],
       "08:00": [
-        {
-          "userID": "lcMzVpnseqcA3sJCHIKK",
-          "text": "Oviedo Miguel",
-          "hora": "08:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "uHoiNqMifozSPAXJfH0i",
-          "text": "Videla Fany",
-          "hora": "08:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
-        {
-          "userID": "CIF6QdBN0cr9nrDM91qc",
-          "text": "Pereyra Facundo",
-          "hora": "08:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 59
-        },
-        {
-          "userID": "ulnvdWTWsEvwN5hcmGXp",
-          "text": "Masseroni Diego",
-          "hora": "08:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        },
         {
           "userID": "BtGejaVjKjrsRupFIj04",
           "text": "Lucero Bruno",
           "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 59
+          "direccionesIndex": 0,
+          "duracion": 35
         },
         {
-          "userID": "4k0nHYFzt5aNTQThokf7",
-          "text": "Velazquez Ruben",
+          "userID": "ttDZyrNvU0UGwVkkD8rs",
+          "text": "Abona Cecilia",
           "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 59
-        },
-        {
-          "userID": "4P9S86vNmmLMmaonnnP5",
-          "text": "Rosas Fausto",
-          "hora": "08:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 59
-        }
-      ],
-      "08:15": [],
-      "08:30": [],
-      "08:45": [],
-      "09:00": [
-        {
-          "userID": "QZlKMS1pQg0KyLfa8Ubg",
-          "text": "Giles Cristian",
-          "hora": "09:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 74
-        },
-        {
-          "userID": "as6JWicZw70eM7sps9Fs",
-          "text": "Jacob Lautaro",
-          "hora": "09:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 74
-        },
-        {
-          "userID": "DQvzYYO3A6mQC6EEbbBq",
-          "text": "Rodriguez Jara Gian",
-          "hora": "09:00",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 74
-        },
-        {
-          "userID": "FXkCL2ZppX3DJxoWPwth",
-          "text": "Pebe Emanuel",
-          "hora": "09:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 74
-        },
-        {
-          "userID": "U8Kg0QjHcSFzn5aRZpIG",
-          "text": "Suarez Noelia",
-          "hora": "09:00",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 74
-        }
-      ],
-      "09:15": [],
-      "09:30": [],
-      "09:45": [],
-      "10:00": [],
-      "10:15": [],
-      "10:30": [],
-      "10:45": [],
-      "11:00": [],
-      "11:15": [],
-      "11:30": [],
-      "11:45": [],
-      "12:00": [],
-      "12:15": [],
-      "12:30": [],
-      "12:45": [],
-      "13:00": [
-        {
-          "userID": "0NstyTW5o1JGA7l2Y33Z",
-          "text": "Gijena Alejandro",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 50
-        },
-        {
-          "userID": "ulnvdWTWsEvwN5hcmGXp",
-          "text": "Masseroni Diego",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 50
-        },
-        {
-          "userID": "ah83sV0cbUb4wQzfWt0n",
-          "text": "Tirado Jorge",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 50
-        },
-        {
-          "userID": "lcMzVpnseqcA3sJCHIKK",
-          "text": "Oviedo Miguel",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 50
-        },
-        {
-          "userID": "cB94C0soMXLYeLbsvcl8",
-          "text": "Luna Yanira",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 50
-        },
-        {
-          "userID": "AOFDSEWKOM0s0UWPKWyY",
-          "text": "Morales Pablo",
-          "hora": "13:00",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 50
-        }
-      ],
-      "13:15": [],
-      "13:30": [],
-      "13:45": [],
-      "14:00": [
-        {
-          "userID": "jAiKd7rWrJKr6BdqhRLP",
-          "text": "Jaure Bruno",
-          "hora": "14:00",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 44
-        },
-        {
-          "userID": "uHoiNqMifozSPAXJfH0i",
-          "text": "Videla Fany",
-          "hora": "14:00",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 44
-        },
-        {
-          "userID": "X8HzvdFObWg2Yi7w8lTm",
-          "text": "Promet Elizabeth",
-          "hora": "14:00",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 44
+          "direccionesIndex": 0,
+          "duracion": 35
         },
         {
           "userID": "EJEZp8t4cEMmn2OxZrbo",
           "text": "Jaume Marcos",
-          "hora": "14:00",
-          "inOrOut": "sale",
+          "hora": "08:00",
+          "inOrOut": "entra",
           "dependencia": true,
-          "duracion": 44
+          "direccionesIndex": 0,
+          "duracion": 35
         },
         {
-          "userID": "gMvNbDmvm9PuubLANeEL",
-          "text": "Villavicencio Gabriela",
-          "hora": "14:00",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 44
-        }
-      ],
-      "14:15": [],
-      "14:30": [],
-      "14:45": [
-        {
-          "userID": "Eob3rNPZxgRNIyFJ5fOS",
-          "text": "Rodriguez Maite",
-          "hora": "14:45",
-          "inOrOut": "sale",
+          "userID": "ulnvdWTWsEvwN5hcmGXp",
+          "text": "Masseroni Diego",
+          "hora": "08:00",
+          "inOrOut": "entra",
           "dependencia": true,
-          "duracion": 84
+          "direccionesIndex": 0,
+          "duracion": 35
         },
         {
           "userID": "tSngId6w2T638EKmQsZC",
           "text": "Lobo Leonela",
-          "hora": "14:45",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "escuela",
+          "duracion": 35
+        },
+        {
+          "userID": "0NstyTW5o1JGA7l2Y33Z",
+          "text": "Gijena Alejandro",
+          "hora": "08:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 35
+        }
+      ],
+      "08:30": [],
+      "09:00": [],
+      "09:30": [],
+      "10:00": [],
+      "10:30": [],
+      "11:00": [],
+      "11:30": [
+        {
+          "userID": "AOFDSEWKOM0s0UWPKWyY",
+          "text": "Morales Pablo",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 20
+        },
+        {
+          "userID": "Eob3rNPZxgRNIyFJ5fOS",
+          "text": "Rodriguez Maite",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 20
+        },
+        {
+          "userID": "WF8vFZ0HvucUWR4SBroE",
+          "text": "Buss Kevin",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 20
+        }
+      ],
+      "12:00": [
+        {
+          "userID": "DQvzYYO3A6mQC6EEbbBq",
+          "text": "Rodriguez Jara Gian",
+          "hora": "12:00",
           "inOrOut": "sale",
           "dependencia": true,
-          "duracion": 84
+          "direccionesIndex": 0,
+          "direccionesLabel": "abuela",
+          "duracion": 45
+        },
+        {
+          "userID": "JDbhSPiuvw9hZbAR2cal",
+          "text": "Dominguez Maia",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "QCWyGLYqoz0RJ0B78Cmq",
+          "text": "Ballesteros Tony",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "4P9S86vNmmLMmaonnnP5",
+          "text": "Rosas Fausto",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "VDLLaIG6OKoCkWiycKQ9",
+          "text": "Flores Agustin",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 45
+        },
+        {
+          "userID": "dLcyT1cH8adlCagNreEV",
+          "text": "Diaz Pamela Solange",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        }
+      ],
+      "12:30": [
+        {
+          "userID": "3yxYkkGEk6IJS96Qjfzh",
+          "text": "Weigum Luis",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 25
+        },
+        {
+          "userID": "CIF6QdBN0cr9nrDM91qc",
+          "text": "Pereyra Facundo",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 25
+        },
+        {
+          "userID": "lcMzVpnseqcA3sJCHIKK",
+          "text": "Oviedo Miguel",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 25
+        }
+      ],
+      "13:00": [],
+      "13:30": [],
+      "14:00": [],
+      "14:30": [
+        {
+          "userID": "rNiborfAdmQUya5KYrY0",
+          "text": "Baigorria Alejandra",
+          "hora": "14:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 45
+        },
+        {
+          "userID": "cB94C0soMXLYeLbsvcl8",
+          "text": "Luna Yanira",
+          "hora": "14:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 45
+        }
+      ],
+      "15:00": [
+        {
+          "userID": "0NstyTW5o1JGA7l2Y33Z",
+          "text": "Gijena Alejandro",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "tSngId6w2T638EKmQsZC",
+          "text": "Lobo Leonela",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "escuela",
+          "duracion": 40
+        },
+        {
+          "userID": "ulnvdWTWsEvwN5hcmGXp",
+          "text": "Masseroni Diego",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "EJEZp8t4cEMmn2OxZrbo",
+          "text": "Jaume Marcos",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
         },
         {
           "userID": "BtGejaVjKjrsRupFIj04",
           "text": "Lucero Bruno",
-          "hora": "14:45",
+          "hora": "15:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 84
+          "direccionesIndex": 0,
+          "duracion": 40
         },
         {
-          "userID": "DQvzYYO3A6mQC6EEbbBq",
-          "text": "Rodriguez Jara Gian",
-          "hora": "14:45",
+          "userID": "ttDZyrNvU0UGwVkkD8rs",
+          "text": "Abona Cecilia",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "uieY2G2ba0ycxAdoVwRH",
+          "text": "Gamba Federico",
+          "hora": "15:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "papá",
+          "duracion": 40
+        }
+      ],
+      "15:30": [
+        {
+          "userID": "y4D5seH6PKfqUrtwIyz1",
+          "text": "Otero Sofia",
+          "hora": "15:30",
           "inOrOut": "sale",
           "dependencia": true,
-          "duracion": 84
+          "direccionesIndex": 0,
+          "duracion": 35
         },
         {
           "userID": "FXkCL2ZppX3DJxoWPwth",
           "text": "Pebe Emanuel",
-          "hora": "14:45",
+          "hora": "15:30",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 84
-        },
-        {
-          "userID": "U8Kg0QjHcSFzn5aRZpIG",
-          "text": "Suarez Noelia",
-          "hora": "14:45",
-          "inOrOut": "sale",
-          "dependencia": false,
-          "duracion": 84
-        },
-        {
-          "userID": "as6JWicZw70eM7sps9Fs",
-          "text": "Jacob Lautaro",
-          "hora": "14:45",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 84
+          "direccionesIndex": 0,
+          "duracion": 35
         }
       ],
-      "15:00": [],
-      "15:15": [],
-      "15:30": [],
-      "15:45": [],
-      "16:00": []
+      "16:00": [
+        {
+          "userID": "26z5i6DVoe085Dv4Epqi",
+          "text": "Aranda Jazmin",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "TGws4g8UkeTBFwGzRZye",
+          "text": "Diaz Brian",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "-",
+          "duracion": 30
+        }
+      ]
     },
     "Minibus 9+1": {
       "07:00": [
         {
-          "userID": "iSG9wMyjA5b6YEoKBJv4",
-          "text": "Ulrich Angel",
+          "userID": "cB94C0soMXLYeLbsvcl8",
+          "text": "Luna Yanira",
           "hora": "07:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "duracion": 30
         },
         {
-          "userID": "VwCQ86sKqRoQOiLX2djX",
-          "text": "Muñoz Miriam",
+          "userID": "as6JWicZw70eM7sps9Fs",
+          "text": "Jacob Lautaro",
+          "hora": "07:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "Casa",
+          "duracion": 30
+        },
+        {
+          "userID": "dIic9KuX70pzpUsUaxpG",
+          "text": "Urquiza Gomez Iván",
           "hora": "07:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "07:30": [
+        {
+          "userID": "q6kHD58aRSVz4x9fs0dL",
+          "text": "Gette Maria Rocio",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
         },
+        {
+          "userID": "E31oGXkDJG0NEbsUrDQ5",
+          "text": "Antonio Martin",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "2Y88ZPooTRSWVc32EP3D",
+          "text": "Dominguez Daiana",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "gMvNbDmvm9PuubLANeEL",
+          "text": "Villavicencio Gabriela",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "tUgAyihurVpJLxrmSk1Q",
+          "text": "Martinez Wanda",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 40
+        },
+        {
+          "userID": "L5GWLXYBKSzcD1MoHnht",
+          "text": "Fontan Agustin",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "abuela",
+          "duracion": 40
+        },
+        {
+          "userID": "DQvzYYO3A6mQC6EEbbBq",
+          "text": "Rodriguez Jara Gian",
+          "hora": "07:30",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "abuela",
+          "duracion": 40
+        }
+      ],
+      "08:00": [
         {
           "userID": "bh8aQMH419391ukcoltC",
           "text": "Lang Jonathan",
-          "hora": "07:00",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "duracion": 60
         },
         {
           "userID": "07j0xvOofoi22nJyrGg2",
           "text": "Suquia Axel",
-          "hora": "07:00",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "direccionesLabel": "Mamá",
+          "duracion": 60
         },
         {
           "userID": "XPoUoHs9z42w5gJ0gHkf",
           "text": "Kosik Sabrina",
-          "hora": "07:00",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "duracion": 60
         },
         {
           "userID": "yjT8QVERvrfwsxEwTWF7",
           "text": "Maurer Alejandra",
-          "hora": "07:00",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 74
+          "direccionesIndex": 0,
+          "duracion": 60
         },
         {
           "userID": "gJMvXYdsOcl6PhpnrPlu",
           "text": "Rojas Agostina",
-          "hora": "07:00",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": true,
-          "duracion": 74
-        }
-      ],
-      "07:15": [],
-      "07:30": [],
-      "07:45": [],
-      "08:00": [],
-      "08:15": [
-        {
-          "userID": "AOFDSEWKOM0s0UWPKWyY",
-          "text": "Morales Pablo",
-          "hora": "08:15",
-          "inOrOut": "entra",
-          "dependencia": false,
-          "duracion": 81
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 60
         },
         {
-          "userID": "fcSTaEOpSbfsHki8PDoN",
-          "text": "Palavecino Jonathan",
-          "hora": "08:15",
+          "userID": "xllyqjojICvh1V1eytVJ",
+          "text": "Astengo Elian",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 81
-        },
-        {
-          "userID": "ItQI9zUU9VCIPM4weXkc",
-          "text": "Gimenez Axel",
-          "hora": "08:15",
-          "inOrOut": "entra",
-          "dependencia": true,
-          "duracion": 81
+          "direccionesIndex": 0,
+          "duracion": 60
         },
         {
           "userID": "DERNLfZ2BN6utv0ilRa3",
           "text": "Videla Yamila",
-          "hora": "08:15",
+          "hora": "08:00",
           "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 81
+          "direccionesIndex": 0,
+          "duracion": 60
         }
       ],
       "08:30": [],
-      "08:45": [],
       "09:00": [],
-      "09:15": [],
       "09:30": [],
-      "09:45": [],
       "10:00": [],
-      "10:15": [],
       "10:30": [],
-      "10:45": [],
-      "11:00": [],
-      "11:15": [],
-      "11:30": [],
-      "11:45": [],
-      "12:00": [],
-      "12:15": [],
-      "12:30": [],
-      "12:45": [],
-      "13:00": [],
-      "13:15": [],
-      "13:30": [],
-      "13:45": [
+      "11:00": [
         {
-          "userID": "ShvIA9tJWLGTs8G4ktB7",
-          "text": "San Vicente Ruben",
-          "hora": "13:45",
-          "inOrOut": "sale",
+          "userID": "dOdR7NA9i73yUl2lwrvB",
+          "text": "Soto Alejo",
+          "hora": "11:00",
+          "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 91
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 35
         },
         {
-          "userID": "3yxYkkGEk6IJS96Qjfzh",
-          "text": "Weigum Luis",
-          "hora": "13:45",
-          "inOrOut": "sale",
+          "userID": "FXkCL2ZppX3DJxoWPwth",
+          "text": "Pebe Emanuel",
+          "hora": "11:00",
+          "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 91
+          "direccionesIndex": 0,
+          "duracion": 35
+        },
+        {
+          "userID": "26z5i6DVoe085Dv4Epqi",
+          "text": "Aranda Jazmin",
+          "hora": "11:00",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 35
+        }
+      ],
+      "11:30": [
+        {
+          "userID": "U2St3cSM4sjw3h7eL2Op",
+          "text": "Almada Lautaro",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
         },
         {
           "userID": "fcSTaEOpSbfsHki8PDoN",
           "text": "Palavecino Jonathan",
-          "hora": "13:45",
-          "inOrOut": "sale",
+          "hora": "11:30",
+          "inOrOut": "entra",
           "dependencia": false,
-          "duracion": 91
+          "direccionesIndex": 0,
+          "duracion": 30
         },
         {
-          "userID": "ItQI9zUU9VCIPM4weXkc",
-          "text": "Gimenez Axel",
-          "hora": "13:45",
+          "userID": "YxQ0Ii06cSW9fioBV6zt",
+          "text": "Alfonzo Karen Vanesa",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "uHoiNqMifozSPAXJfH0i",
+          "text": "Videla Fany",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa 513",
+          "duracion": 30
+        },
+        {
+          "userID": "AZIVfWCkaOxpe5NIyeik",
+          "text": "Galdame Daiana",
+          "hora": "11:30",
+          "inOrOut": "entra",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "12:00": [
+        {
+          "userID": "q6kHD58aRSVz4x9fs0dL",
+          "text": "Gette Maria Rocio",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        },
+        {
+          "userID": "as6JWicZw70eM7sps9Fs",
+          "text": "Jacob Lautaro",
+          "hora": "12:00",
           "inOrOut": "sale",
           "dependencia": true,
-          "duracion": 91
+          "direccionesIndex": 2,
+          "direccionesLabel": "abuela",
+          "duracion": 30
         },
+        {
+          "userID": "e0JRESG9JjboZyXmUHd1",
+          "text": "Bazan Belen",
+          "hora": "12:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 30
+        }
+      ],
+      "12:30": [
+        {
+          "userID": "gMvNbDmvm9PuubLANeEL",
+          "text": "Villavicencio Gabriela",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 55
+        },
+        {
+          "userID": "xllyqjojICvh1V1eytVJ",
+          "text": "Astengo Elian",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 55
+        },
+        {
+          "userID": "DERNLfZ2BN6utv0ilRa3",
+          "text": "Videla Yamila",
+          "hora": "12:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 55
+        }
+      ],
+      "13:00": [],
+      "13:30": [],
+      "14:00": [],
+      "14:30": [],
+      "15:00": [],
+      "15:30": [
         {
           "userID": "dOdR7NA9i73yUl2lwrvB",
           "text": "Soto Alejo",
-          "hora": "13:45",
+          "hora": "15:30",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 91
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 40
+        },
+        {
+          "userID": "E31oGXkDJG0NEbsUrDQ5",
+          "text": "Antonio Martin",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "2Y88ZPooTRSWVc32EP3D",
+          "text": "Dominguez Daiana",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "DJ17eUnUSsiLcLH0lRt4",
+          "text": "Machado Marco",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "MXfcaW4md1uMGYSepBqz",
+          "text": "Campodónico Lucas",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "duracion": 40
+        },
+        {
+          "userID": "tUgAyihurVpJLxrmSk1Q",
+          "text": "Martinez Wanda",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 40
+        },
+        {
+          "userID": "L5GWLXYBKSzcD1MoHnht",
+          "text": "Fontan Agustin",
+          "hora": "15:30",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "direccionesLabel": "abuela",
+          "duracion": 40
+        }
+      ],
+      "16:00": [
+        {
+          "userID": "XPoUoHs9z42w5gJ0gHkf",
+          "text": "Kosik Sabrina",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": false,
+          "direccionesIndex": 0,
+          "duracion": 55
         },
         {
           "userID": "yjT8QVERvrfwsxEwTWF7",
           "text": "Maurer Alejandra",
-          "hora": "13:45",
+          "hora": "16:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 91
-        }
-      ],
-      "14:00": [],
-      "14:15": [],
-      "14:30": [],
-      "14:45": [],
-      "15:00": [],
-      "15:15": [],
-      "15:30": [
+          "direccionesIndex": 0,
+          "duracion": 55
+        },
         {
-          "userID": "iSG9wMyjA5b6YEoKBJv4",
-          "text": "Ulrich Angel",
-          "hora": "15:30",
+          "userID": "gJMvXYdsOcl6PhpnrPlu",
+          "text": "Rojas Agostina",
+          "hora": "16:00",
+          "inOrOut": "sale",
+          "dependencia": true,
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 55
+        },
+        {
+          "userID": "07j0xvOofoi22nJyrGg2",
+          "text": "Suquia Axel",
+          "hora": "16:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 75
+          "direccionesIndex": 0,
+          "direccionesLabel": "Mamá",
+          "duracion": 55
         },
         {
           "userID": "bh8aQMH419391ukcoltC",
           "text": "Lang Jonathan",
-          "hora": "15:30",
+          "hora": "16:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 75
+          "direccionesIndex": 0,
+          "duracion": 55
         },
         {
-          "userID": "XPoUoHs9z42w5gJ0gHkf",
-          "text": "Kosik Sabrina",
-          "hora": "15:30",
+          "userID": "U8Kg0QjHcSFzn5aRZpIG",
+          "text": "Suarez Noelia",
+          "hora": "16:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 75
+          "direccionesIndex": 0,
+          "direccionesLabel": "casa",
+          "duracion": 55
         },
         {
-          "userID": "gJMvXYdsOcl6PhpnrPlu",
-          "text": "Rojas Agostina",
-          "hora": "15:30",
-          "inOrOut": "sale",
-          "dependencia": true,
-          "duracion": 75
-        },
-        {
-          "userID": "DERNLfZ2BN6utv0ilRa3",
-          "text": "Videla Yamila",
-          "hora": "15:30",
+          "userID": "8KzJ6Wd8ZJGr0ugjveWo",
+          "text": "Cordoba Lucas",
+          "hora": "16:00",
           "inOrOut": "sale",
           "dependencia": false,
-          "duracion": 75
+          "direccionesIndex": 0,
+          "duracion": 55
         }
-      ],
-      "15:45": [],
-      "16:00": []
+      ]
     }
   },
   "vehiculosInfo": {
@@ -809,38 +1421,21 @@
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "07:00",
-        "duracionCalculada": 29
-      },
-      "07:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "07:15"
+        "duracionCalculada": 40
       },
       "07:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "07:30",
-        "duracionCalculada": 72
-      },
-      "07:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "07:45"
+        "duracionCalculada": 30
       },
       "08:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "08:00"
-      },
-      "08:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "08:15"
+        "time": "08:00",
+        "duracionCalculada": 40
       },
       "08:30": {
         "chofer": "-",
@@ -848,23 +1443,12 @@
         "vehicleName": "Minibus 15+1",
         "time": "08:30"
       },
-      "08:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "08:45"
-      },
       "09:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "09:00"
-      },
-      "09:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "09:15"
+        "time": "09:00",
+        "duracionCalculada": 25
       },
       "09:30": {
         "chofer": "-",
@@ -872,23 +1456,11 @@
         "vehicleName": "Minibus 15+1",
         "time": "09:30"
       },
-      "09:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "09:45"
-      },
       "10:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "10:00"
-      },
-      "10:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "10:15"
       },
       "10:30": {
         "chofer": "-",
@@ -896,59 +1468,33 @@
         "vehicleName": "Minibus 15+1",
         "time": "10:30"
       },
-      "10:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "10:45"
-      },
       "11:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "11:00"
-      },
-      "11:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "11:15"
+        "time": "11:00",
+        "duracionCalculada": 30
       },
       "11:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "11:30"
-      },
-      "11:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "11:45"
+        "time": "11:30",
+        "duracionCalculada": 15
       },
       "12:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "12:00"
-      },
-      "12:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "12:15"
+        "time": "12:00",
+        "duracionCalculada": 30
       },
       "12:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "12:30"
-      },
-      "12:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "12:45"
+        "time": "12:30",
+        "duracionCalculada": 30
       },
       "13:00": {
         "chofer": "-",
@@ -956,23 +1502,11 @@
         "vehicleName": "Minibus 15+1",
         "time": "13:00"
       },
-      "13:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "13:15"
-      },
       "13:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "13:30"
-      },
-      "13:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "13:45"
       },
       "14:00": {
         "chofer": "-",
@@ -980,24 +1514,12 @@
         "vehicleName": "Minibus 15+1",
         "time": "14:00"
       },
-      "14:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "14:15"
-      },
       "14:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "14:30",
-        "duracionCalculada": 58
-      },
-      "14:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "14:45"
+        "duracionCalculada": 45
       },
       "15:00": {
         "chofer": "-",
@@ -1005,30 +1527,19 @@
         "vehicleName": "Minibus 15+1",
         "time": "15:00"
       },
-      "15:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "15:15"
-      },
       "15:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
         "time": "15:30",
-        "duracionCalculada": 72
-      },
-      "15:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 15+1",
-        "time": "15:45"
+        "duracionCalculada": 45
       },
       "16:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 15+1",
-        "time": "16:00"
+        "time": "16:00",
+        "duracionCalculada": 50
       }
     },
     "Furgon": {
@@ -1037,38 +1548,21 @@
         "auxiliar": "-",
         "vehicleName": "Furgon",
         "time": "07:00",
-        "duracionCalculada": 59
-      },
-      "07:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "07:15"
+        "duracionCalculada": 45
       },
       "07:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "07:30"
-      },
-      "07:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "07:45"
+        "time": "07:30",
+        "duracionCalculada": 45
       },
       "08:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
         "time": "08:00",
-        "duracionCalculada": 59
-      },
-      "08:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "08:15"
+        "duracionCalculada": 35
       },
       "08:30": {
         "chofer": "-",
@@ -1076,24 +1570,11 @@
         "vehicleName": "Furgon",
         "time": "08:30"
       },
-      "08:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "08:45"
-      },
       "09:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "09:00",
-        "duracionCalculada": 74
-      },
-      "09:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "09:15"
+        "time": "09:00"
       },
       "09:30": {
         "chofer": "-",
@@ -1101,23 +1582,11 @@
         "vehicleName": "Furgon",
         "time": "09:30"
       },
-      "09:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "09:45"
-      },
       "10:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
         "time": "10:00"
-      },
-      "10:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "10:15"
       },
       "10:30": {
         "chofer": "-",
@@ -1125,72 +1594,38 @@
         "vehicleName": "Furgon",
         "time": "10:30"
       },
-      "10:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "10:45"
-      },
       "11:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
         "time": "11:00"
       },
-      "11:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "11:15"
-      },
       "11:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "11:30"
-      },
-      "11:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "11:45"
+        "time": "11:30",
+        "duracionCalculada": 20
       },
       "12:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "12:00"
-      },
-      "12:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "12:15"
+        "time": "12:00",
+        "duracionCalculada": 45
       },
       "12:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "12:30"
-      },
-      "12:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "12:45"
+        "time": "12:30",
+        "duracionCalculada": 25
       },
       "13:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "13:00",
-        "duracionCalculada": 50
-      },
-      "13:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "13:15"
+        "time": "13:00"
       },
       "13:30": {
         "chofer": "-",
@@ -1198,67 +1633,39 @@
         "vehicleName": "Furgon",
         "time": "13:30"
       },
-      "13:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "13:45"
-      },
       "14:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "14:00",
-        "duracionCalculada": 44
-      },
-      "14:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "14:15"
+        "time": "14:00"
       },
       "14:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "14:30"
-      },
-      "14:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "14:45",
-        "duracionCalculada": 84
+        "time": "14:30",
+        "duracionCalculada": 45
       },
       "15:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "15:00"
-      },
-      "15:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "15:15"
+        "time": "15:00",
+        "duracionCalculada": 40
       },
       "15:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "15:30"
-      },
-      "15:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Furgon",
-        "time": "15:45"
+        "time": "15:30",
+        "duracionCalculada": 35
       },
       "16:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Furgon",
-        "time": "16:00"
+        "time": "16:00",
+        "duracionCalculada": 30
       }
     },
     "Minibus 9+1": {
@@ -1267,38 +1674,21 @@
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "07:00",
-        "duracionCalculada": 74
-      },
-      "07:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "07:15"
+        "duracionCalculada": 30
       },
       "07:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "07:30"
-      },
-      "07:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "07:45"
+        "time": "07:30",
+        "duracionCalculada": 40
       },
       "08:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "08:00"
-      },
-      "08:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "08:15",
-        "duracionCalculada": 81
+        "time": "08:00",
+        "duracionCalculada": 60
       },
       "08:30": {
         "chofer": "-",
@@ -1306,23 +1696,11 @@
         "vehicleName": "Minibus 9+1",
         "time": "08:30"
       },
-      "08:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "08:45"
-      },
       "09:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "09:00"
-      },
-      "09:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "09:15"
       },
       "09:30": {
         "chofer": "-",
@@ -1330,23 +1708,11 @@
         "vehicleName": "Minibus 9+1",
         "time": "09:30"
       },
-      "09:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "09:45"
-      },
       "10:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "10:00"
-      },
-      "10:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "10:15"
       },
       "10:30": {
         "chofer": "-",
@@ -1354,59 +1720,33 @@
         "vehicleName": "Minibus 9+1",
         "time": "10:30"
       },
-      "10:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "10:45"
-      },
       "11:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "11:00"
-      },
-      "11:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "11:15"
+        "time": "11:00",
+        "duracionCalculada": 35
       },
       "11:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "11:30"
-      },
-      "11:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "11:45"
+        "time": "11:30",
+        "duracionCalculada": 30
       },
       "12:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "12:00"
-      },
-      "12:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "12:15"
+        "time": "12:00",
+        "duracionCalculada": 30
       },
       "12:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "12:30"
-      },
-      "12:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "12:45"
+        "time": "12:30",
+        "duracionCalculada": 55
       },
       "13:00": {
         "chofer": "-",
@@ -1414,24 +1754,11 @@
         "vehicleName": "Minibus 9+1",
         "time": "13:00"
       },
-      "13:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "13:15"
-      },
       "13:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "13:30"
-      },
-      "13:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "13:45",
-        "duracionCalculada": 91
       },
       "14:00": {
         "chofer": "-",
@@ -1439,23 +1766,11 @@
         "vehicleName": "Minibus 9+1",
         "time": "14:00"
       },
-      "14:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "14:15"
-      },
       "14:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "14:30"
-      },
-      "14:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "14:45"
       },
       "15:00": {
         "chofer": "-",
@@ -1463,35 +1778,29 @@
         "vehicleName": "Minibus 9+1",
         "time": "15:00"
       },
-      "15:15": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "15:15"
-      },
       "15:30": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
         "time": "15:30",
-        "duracionCalculada": 75
-      },
-      "15:45": {
-        "chofer": "-",
-        "auxiliar": "-",
-        "vehicleName": "Minibus 9+1",
-        "time": "15:45"
+        "duracionCalculada": 40
       },
       "16:00": {
         "chofer": "-",
         "auxiliar": "-",
         "vehicleName": "Minibus 9+1",
-        "time": "16:00"
+        "time": "16:00",
+        "duracionCalculada": 55
       }
     }
   },
   "revisar": {
     "descartadas": [
+      {
+        "id": "F2XtBZpUTj5M0TC4j6gB",
+        "nombre": "Ferreyra Agueda",
+        "motivo": "JORNADA_NO_CONTEMPLADA (APOYO)"
+      },
       {
         "id": "qBaX8Tb6ZgBc058pKpYT",
         "nombre": "Gianforte Randy",
@@ -1508,10 +1817,32 @@
       {
         "tipo": "SIN_LUGAR",
         "personas": [
-          "Urquiza Gomez Iván"
+          "Diaz Brian"
         ],
-        "detalle": "No hubo vehículo/horario libre en la grilla y dentro de la ventana de ingreso (circuito de 17 min, llegada permitida 00:00-07:15, 0 con dependencia). Quedan sin recorrido de ingreso ni de egreso."
+        "detalle": "Sin recorrido de ingreso. Sus preferencias horarias no dejan ningún horario posible dentro de las reglas del CET."
       }
+    ],
+    "preferenciasAplicadas": [
+      "Aybar Belen: recogida desde 09:00 hasta 09:30 en \"terminal\"; llegada al destino desde 16:00 hasta 16:30 en \"terminal\"",
+      "Cuenca Juan Gabriel: recogida desde 07:30 en \"dirección 1\"",
+      "Diaz Brian: recogida desde 14:30 en \"-\"",
+      "Jacob Lautaro: recogida hasta 07:30 en \"Casa\"",
+      "Luna Yanira: recogida hasta 07:30 en \"dirección 1\"",
+      "Martinez Wanda: llegada al destino desde 13:00 en \"casa\"",
+      "San Vicente Ruben: recogida hasta 07:40 en \"dirección 1\"",
+      "Suarez Noelia: llegada al destino desde 15:00 en \"casa\"",
+      "Urquiza Gomez Iván: recogida hasta 07:20 en \"dirección 1\""
+    ],
+    "chequeoPreferencias": [
+      "Luna Yanira: recogida ≤ 07:30 -> recogido 07:09 (ruta sale 07:00) ✓",
+      "Jacob Lautaro: recogida ≤ 07:30 -> recogido 07:10 (ruta sale 07:00) ✓",
+      "Urquiza Gomez Iván: recogida ≤ 07:20 -> recogido 07:17 (ruta sale 07:00) ✓",
+      "San Vicente Ruben: recogida ≤ 07:40 -> recogido 07:38 (ruta sale 07:30) ✓",
+      "Cuenca Juan Gabriel: recogida ≥ 07:30 -> recogido 08:08 (ruta sale 08:00) ✓",
+      "Aybar Belen: recogida ≥ 09:00 y ≤ 09:30 -> recogido 09:03 (ruta sale 09:00) ✓",
+      "Aybar Belen: llegada al destino ≥ 16:00 y ≤ 16:30 -> llega 16:07 ✓",
+      "Martinez Wanda: llegada al destino ≥ 13:00 -> llega 15:54 ✓",
+      "Suarez Noelia: llegada al destino ≥ 15:00 -> llega 16:38 ✓"
     ]
   }
 }
