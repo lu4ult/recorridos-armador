@@ -21,8 +21,8 @@
 //                           tiene un costo chico, así que la mayoría queda en el horario principal
 //   salidasCadaMin          cada cuántos minutos puede salir un recorrido del CET (10 = 7:00, 7:10, 7:20...).
 //                           Tiene que dividir a 60. Más fino = más recorridos llegan justo a horario
-//   todosEnPuntas           true = empezar y terminar con todos los vehículos: cada uno hace un ingreso que llega
-//                           con la apertura y un egreso que sale con el cierre (aunque vaya con poca gente)
+//   todosEnPuntas           true = empezar y terminar con todos los vehículos: el primer ingreso del día sale con
+//                           todos a la misma hora, y el último egreso también
 //   jornadas.X.horas        duración de la jornada (lo que se busca respetar)
 //   jornadas.X.margenMin    cuánto se puede acortar como máximo (simple: 0, nunca; completa: 15 en casos puntuales);
 //                           acortarla tiene costo, así que el solver solo lo hace si no queda otra

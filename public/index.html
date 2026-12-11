@@ -564,6 +564,43 @@
       align-items: center;
       gap: 10px;
     }
+
+    .progreso-armado {
+      margin: 6px 0 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 13px;
+    }
+
+    .progreso-armado .estado {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .progreso-armado .ultima {
+      color: var(--muted, #666);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .progreso-armado .ok { color: #1a7f37; font-weight: 600; }
+    .progreso-armado .error { color: #c62828; font-weight: 600; }
+
+    .progreso-armado pre {
+      max-height: 320px;
+      overflow: auto;
+      margin: 8px 0 0;
+      padding: 8px;
+      background: #1e1e1e;
+      color: #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 
@@ -577,7 +614,7 @@
       flag interjurisdiccional se cargan en cada dirección. Se guardan solos, sin botón — quedan en
       <code>data/escenarios/&lt;recorrido&gt;/</code>. Destildá <strong>Contar</strong> para ignorar a alguien en
       ese recorrido. Cada recorrido tiene sus propios requerimientos: lo que cambies acá solo afecta al elegido,
-      y el elegido es el que arma <code>node index.js</code>.</p>
+      y el elegido es el que se arma con <strong>Armar y subir</strong>.</p>
     <div class="escenario-bar">
       <label for="escenario">Recorrido activo:</label>
       <select id="escenario"></select>
@@ -603,7 +640,7 @@
         <label class="check" title="Tildado: la simple va en turno mañana (desde la apertura) o tarde (hasta el cierre), según la ficha. Destildado: turno único, en cualquier lugar de la franja.">
           <input type="checkbox" name="turnosSimples" /> Simple en turnos mañana / tarde
         </label>
-        <label class="check" title="Tildado: cada vehículo hace un ingreso que llega con la apertura y un egreso que sale con el cierre, aunque vaya con poca gente.">
+        <label class="check" title="Tildado: en el primer ingreso del día salen todos los vehículos a la misma hora, y en el último egreso también (ninguno sale antes del primero ni después del último).">
           <input type="checkbox" name="todosEnPuntas" /> Empezar y terminar con todos los vehículos
         </label>
         <label id="campoCorrimiento" title="Cuánto se puede correr el turno simple manteniendo la jornada completa. Con 60: la mañana va de 8-12 hasta 9-13 y la tarde de 12-16 hasta 11-15. La mayoría queda en el horario principal.">Correr el turno hasta (min)<input type="number" name="corrimientoTurnoMin" min="0" step="15" /></label>
@@ -611,7 +648,14 @@
       </form>
     </div>
     <section class="indicaciones armado">
-      <h2>Último armado <button type="button" id="btnActualizarArmado" title="Volver a leer el resultado (después de correr node index.js)">Actualizar</button></h2>
+      <h2>Último armado
+        <button type="button" id="btnArmar" class="principal" title="Arma el recorrido elegido con las reglas, preferencias e indicaciones de esta página, y sube la propuesta a CIMBRAPP. Es lo mismo que correr node index.js.">Armar y subir</button>
+        <button type="button" id="btnActualizarArmado" title="Volver a leer el resultado del último armado">Actualizar</button>
+      </h2>
+      <div id="progresoArmado" class="progreso-armado" hidden>
+        <div class="estado"><span id="estadoArmado"></span><span class="ultima" id="ultimaLineaArmado"></span></div>
+        <details><summary>Ver todo lo que va haciendo</summary><pre id="logArmado"></pre></details>
+      </div>
       <div id="ultimoArmado" class="ayuda">Cargando…</div>
     </section>
     <section class="indicaciones">
@@ -714,7 +758,7 @@
       escenario = id;
       const e = escenarios.find((x) => x.id === id);
       document.getElementById('escenarioInfo').innerHTML =
-        `<code>node index.js</code> arma y sube <strong>"${e.nombrePropuesta}"</strong>.`;
+        `<strong>Armar y subir</strong> lo sube como <strong>"${e.nombrePropuesta}"</strong>.`;
       document.title = `Preferencias — ${e.titulo}`;
 
       const [r, p, i, ig, d, ind] = await Promise.all(
@@ -1039,7 +1083,7 @@
       }
       if (escenario !== id) return;
       if (!d.hay) {
-        caja.innerHTML = 'Todavía no se armó este recorrido. Corré <code>node index.js</code> con este recorrido elegido.';
+        caja.innerHTML = 'Todavía no se armó este recorrido. Tocá <strong>Armar y subir</strong>.';
         return;
       }
       const r = d.resumen;
@@ -1083,6 +1127,87 @@
     }
 
     document.getElementById('btnActualizarArmado').addEventListener('click', cargarUltimoArmado);
+
+    // ---- Armar y subir desde acá: el servidor corre node index.js y vamos mostrando lo que hace ----
+    let lineasArmado = 0;
+    let armadoCorriendo = false;
+    let timerArmado = null;
+    const tituloDe = (id) => {
+      const op = [...document.getElementById('escenario').options].find((o) => o.value === String(id));
+      return op ? op.textContent : id;
+    };
+    const duracion = (desde, hasta) => {
+      const seg = Math.max(0, Math.round((new Date(hasta) - new Date(desde)) / 1000));
+      return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0');
+    };
+
+    async function armar() {
+      if (armadoCorriendo) return;
+      const titulo = tituloDe(escenario);
+      if (!confirm('Se va a armar "' + titulo + '" y subir la propuesta a CIMBRAPP (reemplaza la que ya esté subida con ese nombre).\n\nTarda unos 5 minutos. Mientras tanto podés seguir usando la página. ¿Seguir?')) return;
+      const btn = document.getElementById('btnArmar');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/armado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: escenario }) });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+      } catch (err) {
+        btn.disabled = false;
+        alert('No se pudo empezar el armado: ' + err.message);
+        return;
+      }
+      lineasArmado = 0;
+      document.getElementById('logArmado').textContent = '';
+      armadoCorriendo = true;
+      seguirArmado();
+    }
+
+    async function seguirArmado() {
+      clearTimeout(timerArmado);
+      let d;
+      try {
+        const res = await fetch('/api/armado?desde=' + lineasArmado);
+        d = await res.json();
+      } catch {
+        timerArmado = setTimeout(seguirArmado, 4000);
+        return;
+      }
+      if (!d.hay) return;
+      const caja = document.getElementById('progresoArmado');
+      const log = document.getElementById('logArmado');
+      caja.hidden = false;
+      if (d.total < lineasArmado) { log.textContent = ''; lineasArmado = 0; }
+      if (d.lineas.length) {
+        const abajo = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+        log.textContent += d.lineas.join('\n') + '\n';
+        if (abajo) log.scrollTop = log.scrollHeight;
+        lineasArmado = d.total;
+      }
+      const ultima = log.textContent.trim().split('\n').pop() || '';
+      const titulo = esc(tituloDe(d.escenario));
+      const estado = document.getElementById('estadoArmado');
+      const btn = document.getElementById('btnArmar');
+      if (d.corriendo) {
+        estado.innerHTML = '⏳ Armando <strong>' + titulo + '</strong>… ' + duracion(d.inicio, new Date());
+        document.getElementById('ultimaLineaArmado').textContent = ultima;
+        btn.disabled = true;
+        armadoCorriendo = true;
+        timerArmado = setTimeout(seguirArmado, 2000);
+        return;
+      }
+      btn.disabled = false;
+      const recienTermino = armadoCorriendo;
+      armadoCorriendo = false;
+      const cuando = new Date(d.fin).toLocaleTimeString('es-AR', { timeStyle: 'short' });
+      estado.innerHTML = d.codigo === 0
+        ? '<span class="ok">✓ ' + titulo + ': armado y subido a las ' + cuando + '</span> (tardó ' + duracion(d.inicio, d.fin) + ')'
+        : '<span class="error">✗ ' + titulo + ': el armado falló a las ' + cuando + '</span>';
+      document.getElementById('ultimaLineaArmado').textContent = d.codigo === 0 ? '' : ultima;
+      if (recienTermino) cargarUltimoArmado();
+    }
+
+    document.getElementById('btnArmar').addEventListener('click', armar);
+    seguirArmado();
 
     // ---- Indicaciones (Claude traduce el pedido; se guardan solo si se confirman) ----
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

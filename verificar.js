@@ -44,15 +44,17 @@ async function verificar(rutas, { log = console.log } = {}) {
       tt += (i && !igual ? P : 0) + (igual ? 0 : t(prev, p.direccion));
       llega.push(tt); prev = p.direccion; prevId = p.personaId;
     });
-    const D = Math.ceil((tt + P + t(prev, CET)) / R - 1e-9) * R;
+    const D0 = Math.ceil((tt + P + t(prev, CET)) / R - 1e-9) * R;
+    const E = r.esperaMin || 0; // espera antes de la primera parada (primera tanda del ingreso)
+    const D = D0 + E;
     if (Math.abs(D - r.duracionMin) > 1) err(`duración distinta ${r.tipo} ${r.vehiculo} ${r.horaInicioMin}: recalculada ${D} vs ${r.duracionMin}`);
 
     r.paradas.forEach((p, i) => {
       personasPorId[p.personaId] = p;
       if (r.tipo === 'INGRESO') {
-        const viaje = D - llega[i];
+        const viaje = D0 - llega[i];
         llegadaCet[p.personaId] = r.horaInicioMin + D;
-        const rec = r.horaInicioMin + llega[i];
+        const rec = r.horaInicioMin + E + llega[i];
         if (rec < p.ventanaIngreso.min - 1e-6 || rec > p.ventanaIngreso.max + 1e-6) err(`pref ingreso violada ${p.nombre}`);
         const L = r.horaInicioMin + D;
         if (L < p.llegada.min - 1e-6 || L > p.llegada.max + 1e-6) err(`llegada fuera de ventana ${p.nombre} ${L.toFixed(0)}`);

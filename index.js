@@ -1,6 +1,7 @@
 // index.js
 // Uso:
 //   node index.js   -> arma y sube el recorrido ACTIVO (el elegido arriba en el front)
+//   (o el botón "Armar y subir" del front, que corre esto mismo)
 //
 // Cada recorrido/escenario tiene sus reglas (horario institucional, jornadas) y sus
 // requerimientos, en data/escenarios/<id>/, todo elegido y editado desde el front

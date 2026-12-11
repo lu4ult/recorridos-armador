@@ -13,6 +13,9 @@
 //   GET  /api/escenarios/:id/:dato           -> lee data/escenarios/<id>/<dato>.json
 //   PUT  /api/escenarios/:id/:dato           -> guarda data/escenarios/<id>/<dato>.json completo
 //   GET  /api/escenarios/:id/ultimo-armado   -> resumen y avisos del último node index.js (output/<id>/)
+//   POST /api/armado  { id }                 -> corre node index.js (arma Y SUBE el recorrido activo) en segundo plano
+//   GET  /api/armado?desde=N                 -> estado del armado en curso o el último: { corriendo, escenario, inicio,
+//                                               fin, codigo, lineas (desde la N), total }
 //   POST /api/escenarios/:id/indicaciones/interpretar  { texto } -> Claude lo traduce a indicaciones
 //                                               (NO las guarda: el front las muestra y, si se confirman, hace PUT)
 //
@@ -32,6 +35,7 @@
 // Uso: node server.js   (puerto 3800 por defecto, PORT=xxxx para cambiarlo)
 
 const express = require('express');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -126,6 +130,56 @@ app.get('/api/escenarios/:id/ultimo-armado', (req, res) => {
   // si el resumen es de otro armado (más viejo que la revisión), no se usa
   const vigente = resumen && fecha && Math.abs(new Date(resumen.fecha) - new Date(fecha)) < 10 * 60 * 1000 ? resumen : null;
   res.json({ hay: true, fecha, resumen: vigente, revisar: revision.revisar || {} });
+});
+
+// ---- Armado desde el front: corre node index.js (el mismo proceso de siempre) y guarda su salida ----
+// Uno a la vez. index.js arma el recorrido ACTIVO y sube la propuesta a CIMBRAPP.
+const MAX_LINEAS = 3000;
+let armado = null; // { corriendo, escenario, inicio, fin, codigo, lineas }
+
+app.post('/api/armado', (req, res) => {
+  if (armado && armado.corriendo) return res.status(409).json({ error: 'Ya hay un armado en curso' });
+  const id = String((req.body || {}).id);
+  const activo = leerEscenarioActivo();
+  if (id !== String(activo)) return res.status(409).json({ error: `El recorrido activo es "${activo}", no "${id}". Recargá la página.` });
+  const actual = { corriendo: true, escenario: id, inicio: new Date().toISOString(), fin: null, codigo: null, lineas: [] };
+  armado = actual;
+  const agregar = (texto) => {
+    for (const l of texto.split(/\r?\n/)) {
+      if (l.trim() === '') continue;
+      actual.lineas.push(l);
+      if (actual.lineas.length > MAX_LINEAS) actual.lineas.splice(0, actual.lineas.length - MAX_LINEAS);
+    }
+  };
+  let resto = { out: '', err: '' };
+  const leer = (canal) => (buf) => {
+    const t = resto[canal] + buf.toString('utf8');
+    const corte = t.lastIndexOf('\n');
+    if (corte < 0) { resto[canal] = t; return; }
+    agregar(t.slice(0, corte));
+    resto[canal] = t.slice(corte + 1);
+  };
+  const hijo = spawn(process.execPath, [path.join(__dirname, 'index.js')], { cwd: __dirname, env: process.env });
+  hijo.stdout.on('data', leer('out'));
+  hijo.stderr.on('data', leer('err'));
+  const terminar = (codigo, error) => {
+    if (!actual.corriendo) return;
+    agregar(resto.out + '\n' + resto.err);
+    if (error) agregar(`No se pudo correr el armado: ${error.message}`);
+    actual.corriendo = false;
+    actual.codigo = codigo;
+    actual.fin = new Date().toISOString();
+  };
+  hijo.on('error', (err) => terminar(-1, err));
+  hijo.on('close', (codigo) => terminar(codigo));
+  res.json({ ok: true });
+});
+
+app.get('/api/armado', (req, res) => {
+  if (!armado) return res.json({ hay: false });
+  const desde = Math.max(0, Number(req.query.desde) || 0);
+  const { lineas, ...resto } = armado;
+  res.json({ hay: true, ...resto, total: lineas.length, lineas: lineas.slice(desde) });
 });
 
 // Pedido escrito con palabras comunes -> indicaciones propuestas (no se guardan acá)
