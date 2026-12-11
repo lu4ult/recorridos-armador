@@ -1,0 +1,32 @@
+{
+  "imx9tg9ox67o2": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "11:00",
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": null,
+    "descripcion": "No hay recorridos de ingreso que salgan a las 11:00 o más tarde",
+    "texto": "No puede haber recorridos con ingreso desde las 11 o más tarde",
+    "activa": false,
+    "legible": "Sin ingresos con hora de recorrido desde las 11:00",
+    "creada": "2026-12-05T02:51:30.705Z"
+  },
+  "imxi93jnvg3i4": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "10:00",
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": null,
+    "descripcion": "Sin ingresos con hora de recorrido desde las 10:00",
+    "texto": "Entendí: Querés que ningún ingreso salga después de las 10:30. Lo ideal sería antes de las 10, y 10:30 solo como excepción. Los egresos no los toco, porque por la jornada siempre salen más tarde. Las indicaciones son duras y no pueden expresar «solo como excepción», así que puse el tope en 10:30: ningún ingreso sale después de esa hora. En el último armado, los ingresos de las 11:00 (Jacob Lautaro, Jaure Bruno) y 11:30 (Diaz Brian, Dominguez Maia) se van a adelantar. Los de las 10:00 pueden seguir apareciendo. Si alguna persona no entra en los vehículos antes de ese horario, puede quedar sin recorrido. Ya tenías guardada, apagada, una indicación parecida (sin ingresos desde las 11:00); podés borrarla para que no se superpongan.\nOjo: No puedo hacer que las 10:30 se usen solo como excepción: la regla es dura. Dejé el tope en 10:30 para no dejar a nadie sin lugar. ¿Preferís que el corte sea estricto desde las 10:00 (ningún ingreso a las 10:00 ni después), aunque haya más riesgo de que alguien quede sin recorrido?\nSin ingresos con hora de recorrido desde las 10:31\n\n\nPrefiero que el corte sea a las 10hs",
+    "activa": true,
+    "legible": "Sin ingresos con hora de recorrido desde las 10:00",
+    "creada": "2026-12-11T00:31:40.363Z"
+  }
+}

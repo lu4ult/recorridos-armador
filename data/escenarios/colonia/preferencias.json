@@ -1,0 +1,26 @@
+{
+  "eozzumT7t4JWeaill9bi#0": [
+    {
+      "tipo": "INGRESO_DESPUES",
+      "valor": "09:00"
+    },
+    {
+      "tipo": "INGRESO_ANTES",
+      "valor": "09:30"
+    },
+    {
+      "tipo": "LLEGADA_DESPUES",
+      "valor": "16:00"
+    },
+    {
+      "tipo": "LLEGADA_ANTES",
+      "valor": "16:30"
+    }
+  ],
+  "ttDZyrNvU0UGwVkkD8rs#0": [
+    {
+      "tipo": "INGRESO_DESPUES",
+      "valor": "09:00"
+    }
+  ]
+}
