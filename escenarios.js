@@ -14,8 +14,8 @@
 //   apertura / cierre       horario institucional DURO: nadie llega antes de la apertura
 //                           (salvo llegadaAnticipadaMin) ni sale del CET después del cierre
 //   llegadaAnticipadaMin    cuántos minutos antes de su horario de entrada (apertura, o el turno tarde) puede llegar un recorrido (esperan)
-//   turnosSimples           true  = la simple va en dos turnos: MAÑANA desde la apertura y TARDE hasta el cierre
-//                           false = turno único: la simple se ubica en cualquier lugar de la franja (colonia)
+//   turnosSimples           true  = la simple (y el apoyo) van en dos turnos: MAÑANA desde la apertura y TARDE hasta el cierre
+//                           false = turno único: la simple y el apoyo se ubican en cualquier lugar de la franja (colonia)
 //   corrimientoTurnoMin     (solo con turnosSimples) cuánto se puede correr el turno manteniendo la jornada completa:
 //                           con 60, la mañana va de 8-12 hasta 9-13 y la tarde de 12-16 hasta 11-15. Correrse
 //                           tiene un costo chico, así que la mayoría queda en el horario principal
@@ -23,7 +23,7 @@
 //                           Tiene que dividir a 60. Más fino = más recorridos llegan justo a horario
 //   todosEnPuntas           true = empezar y terminar con todos los vehículos: el primer ingreso del día sale con
 //                           todos a la misma hora, y el último egreso también
-//   jornadas.X.horas        duración de la jornada (lo que se busca respetar)
+//   jornadas.X.horas        duración de la jornada (lo que se busca respetar). X = SIMPLE, COMPLETA o APOYO
 //   jornadas.X.margenMin    cuánto se puede acortar como máximo (simple: 0, nunca; completa: 15 en casos puntuales);
 //                           acortarla tiene costo, así que el solver solo lo hace si no queda otra
 
@@ -44,6 +44,7 @@ const ESCENARIOS = {
       jornadas: {
         SIMPLE: { horas: 4, margenMin: 0 },
         COMPLETA: { horas: 7, margenMin: 15 },
+        APOYO: { horas: 2.5, margenMin: 0 },
       },
     },
   },
@@ -62,6 +63,7 @@ const ESCENARIOS = {
       jornadas: {
         SIMPLE: { horas: 3, margenMin: 0 },
         COMPLETA: { horas: 5, margenMin: 15 },
+        APOYO: { horas: 2.5, margenMin: 0 },
       },
     },
   },
@@ -78,6 +80,10 @@ function obtenerEscenario(id) {
   }
   return { id: String(id), ...ESCENARIOS[id] };
 }
+
+// Jornadas que existen. Las que van por turno (mañana/tarde) cuando turnosSimples está tildado:
+const JORNADAS = ['SIMPLE', 'COMPLETA', 'APOYO'];
+const JORNADAS_CON_TURNO = ['SIMPLE', 'APOYO'];
 
 const esHora = (v) => typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v);
 const esNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -96,16 +102,18 @@ function validarReglas(r) {
   if (err.length) return err;
   const franja = h(r.cierre) - h(r.apertura);
   if (franja <= 0) return ['El cierre tiene que ser después de la apertura'];
-  for (const j of ['SIMPLE', 'COMPLETA']) {
+  for (const j of JORNADAS) {
     const x = (r.jornadas || {})[j];
     if (!x || !esNum(x.horas) || x.horas <= 0) { err.push(`Duración de ${j} inválida`); continue; }
     if (!esNum(x.margenMin)) { err.push(`Margen de ${j} inválido`); continue; }
     if (x.horas * 60 - x.margenMin > franja) err.push(`La jornada ${j} (${x.horas} h menos ${x.margenMin} min) no entra entre ${r.apertura} y ${r.cierre}`);
     if (x.margenMin >= x.horas * 60) err.push(`El margen de ${j} no puede ser toda la jornada`);
   }
-  const S = (r.jornadas || {}).SIMPLE;
-  if (!err.length && r.turnosSimples && S.horas * 60 + r.corrimientoTurnoMin > franja) {
-    err.push(`Corriendo el turno ${r.corrimientoTurnoMin} min, la jornada simple de ${S.horas} h se sale del horario institucional`);
+  for (const j of JORNADAS_CON_TURNO) {
+    const S = r.jornadas[j];
+    if (!err.length && r.turnosSimples && S.horas * 60 + r.corrimientoTurnoMin > franja) {
+      err.push(`Corriendo el turno ${r.corrimientoTurnoMin} min, la jornada ${j.toLowerCase()} de ${S.horas} h se sale del horario institucional`);
+    }
   }
   return err;
 }
@@ -115,7 +123,8 @@ function validarReglas(r) {
  *   llegada: ventana en la que tiene que LLEGAR al CET (objetivo = ideal, o null)
  *   salida:  ventana en la que tiene que SALIR del CET
  *   estadia: minutos entre llegada y salida { min, max, objetivo }
- * Claves: 'SIMPLE|MAÑANA', 'SIMPLE|TARDE', 'COMPLETA' (con turnosSimples) o 'SIMPLE', 'COMPLETA' (turno único).
+ * Claves: 'SIMPLE|MAÑANA', 'SIMPLE|TARDE', 'APOYO|MAÑANA', 'APOYO|TARDE', 'COMPLETA' (con turnosSimples)
+ *         o 'SIMPLE', 'APOYO', 'COMPLETA' (turno único).
  */
 function construirCategorias(r) {
   const A = h(r.apertura);
@@ -133,23 +142,22 @@ function construirCategorias(r) {
   };
 
   const cats = { COMPLETA: libre(r.jornadas.COMPLETA) };
-  const S = r.jornadas.SIMPLE;
-  if (!r.turnosSimples) {
-    cats.SIMPLE = libre(S);
-  } else {
+  for (const j of JORNADAS_CON_TURNO) {
+    const S = r.jornadas[j];
+    if (!r.turnosSimples) { cats[j] = libre(S); continue; }
     const D = S.horas * 60;
     const m = S.margenMin;
     const corre = r.corrimientoTurnoMin;
     const estadia = { min: D - m, max: D + EXCESO_ESTADIA_MAX_MIN, objetivo: D };
     // MAÑANA: lo ideal es apertura -> apertura + jornada; se puede correr hasta `corre` más tarde
-    cats['SIMPLE|MAÑANA'] = {
+    cats[`${j}|MAÑANA`] = {
       llegada: { min: llegaDesde, max: A + corre + m, objetivo: A },
       salida: { min: A + D - m, max: Math.min(C, A + corre + D + EXCESO_ESTADIA_MAX_MIN), objetivo: A + D },
       estadia,
     };
     // TARDE: lo ideal es cierre - jornada -> cierre; se puede correr hasta `corre` más temprano
     // (puede llegar llegadaAnticipadaMin antes de su horario y espera)
-    cats['SIMPLE|TARDE'] = {
+    cats[`${j}|TARDE`] = {
       llegada: { min: Math.max(llegaDesde, C - D - corre - m - r.llegadaAnticipadaMin), max: C - D + m, objetivo: C - D },
       salida: { min: C - corre - m, max: C, objetivo: C },
       estadia,
@@ -180,4 +188,4 @@ function resumenCategorias(cats) {
   }));
 }
 
-module.exports = { ESCENARIOS, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };
+module.exports = { JORNADAS, JORNADAS_CON_TURNO, ESCENARIOS, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };

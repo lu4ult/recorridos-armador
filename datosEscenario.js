@@ -50,6 +50,7 @@ function leerReglas(escenarioId) {
     jornadas: {
       SIMPLE: { ...def.jornadas.SIMPLE, ...((guardadas.jornadas || {}).SIMPLE || {}) },
       COMPLETA: { ...def.jornadas.COMPLETA, ...((guardadas.jornadas || {}).COMPLETA || {}) },
+      APOYO: { ...def.jornadas.APOYO, ...((guardadas.jornadas || {}).APOYO || {}) },
     },
   };
 }

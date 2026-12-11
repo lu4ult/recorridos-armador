@@ -565,6 +565,15 @@
       gap: 10px;
     }
 
+    /* mientras se arma, el resultado anterior queda borroso para no confundirlo con el nuevo */
+    #ultimoArmado.desactualizado {
+      filter: blur(3px);
+      opacity: .45;
+      pointer-events: none;
+      user-select: none;
+      transition: filter .3s, opacity .3s;
+    }
+
     .progreso-armado {
       margin: 6px 0 12px;
       padding: 10px 12px;
@@ -633,12 +642,17 @@
           <label title="Cuánto se puede acortar la jornada como máximo. La simple no se acorta nunca (0). Acortarla tiene costo: solo se hace si no queda otra">Se puede acortar (min)<input type="number" name="SIMPLE.margenMin" min="0" step="15" /></label>
         </fieldset>
         <fieldset>
+          <legend>Jornada de apoyo</legend>
+          <label>Horas<input type="number" name="APOYO.horas" min="0.5" step="0.5" /></label>
+          <label title="Cuánto se puede acortar la jornada como máximo. Acortarla tiene costo: solo se hace si no queda otra">Se puede acortar (min)<input type="number" name="APOYO.margenMin" min="0" step="15" /></label>
+        </fieldset>
+        <fieldset>
           <legend>Jornada completa</legend>
           <label>Horas<input type="number" name="COMPLETA.horas" min="0.5" step="0.5" /></label>
           <label title="Cuánto se puede acortar la jornada como máximo. La simple no se acorta nunca (0). Acortarla tiene costo: solo se hace si no queda otra">Se puede acortar (min)<input type="number" name="COMPLETA.margenMin" min="0" step="15" /></label>
         </fieldset>
-        <label class="check" title="Tildado: la simple va en turno mañana (desde la apertura) o tarde (hasta el cierre), según la ficha. Destildado: turno único, en cualquier lugar de la franja.">
-          <input type="checkbox" name="turnosSimples" /> Simple en turnos mañana / tarde
+        <label class="check" title="Tildado: la simple y el apoyo van en turno mañana (desde la apertura) o tarde (hasta el cierre), según la ficha. Destildado: turno único, en cualquier lugar de la franja.">
+          <input type="checkbox" name="turnosSimples" /> Simple y apoyo en turnos mañana / tarde
         </label>
         <label class="check" title="Tildado: en el primer ingreso del día salen todos los vehículos a la misma hora, y en el último egreso también (ninguno sale antes del primero ni después del último).">
           <input type="checkbox" name="todosEnPuntas" /> Empezar y terminar con todos los vehículos
@@ -790,7 +804,7 @@
     // ---- Reglas del recorrido (horario institucional y jornadas) ----
     const formReglas = document.getElementById('formReglas');
     const campo = (n) => formReglas.elements[n];
-    const NOMBRES_CATEGORIA = { 'SIMPLE|MAÑANA': 'Simple mañana', 'SIMPLE|TARDE': 'Simple tarde', SIMPLE: 'Simple', COMPLETA: 'Completa' };
+    const NOMBRES_CATEGORIA = { 'SIMPLE|MAÑANA': 'Simple mañana', 'SIMPLE|TARDE': 'Simple tarde', SIMPLE: 'Simple', COMPLETA: 'Completa', 'APOYO|MAÑANA': 'Apoyo mañana', 'APOYO|TARDE': 'Apoyo tarde', APOYO: 'Apoyo' };
 
     function pintarReglas(r) {
       campo('apertura').value = r.apertura;
@@ -801,7 +815,7 @@
       campo('salidasCadaMin').value = r.salidasCadaMin;
       campo('todosEnPuntas').checked = r.todosEnPuntas;
       document.getElementById('campoCorrimiento').style.display = r.turnosSimples ? '' : 'none';
-      for (const j of ['SIMPLE', 'COMPLETA']) {
+      for (const j of ['SIMPLE', 'COMPLETA', 'APOYO']) {
         campo(`${j}.horas`).value = r.jornadas[j].horas;
         campo(`${j}.margenMin`).value = r.jornadas[j].margenMin;
       }
@@ -820,6 +834,7 @@
         jornadas: {
           SIMPLE: { horas: num('SIMPLE.horas'), margenMin: num('SIMPLE.margenMin') },
           COMPLETA: { horas: num('COMPLETA.horas'), margenMin: num('COMPLETA.margenMin') },
+          APOYO: { horas: num('APOYO.horas'), margenMin: num('APOYO.margenMin') },
         },
       };
     }
@@ -1187,6 +1202,7 @@
       const titulo = esc(tituloDe(d.escenario));
       const estado = document.getElementById('estadoArmado');
       const btn = document.getElementById('btnArmar');
+      document.getElementById('ultimoArmado').classList.toggle('desactualizado', !!d.corriendo && String(d.escenario) === String(escenario));
       if (d.corriendo) {
         estado.innerHTML = '⏳ Armando <strong>' + titulo + '</strong>… ' + duracion(d.inicio, new Date());
         document.getElementById('ultimaLineaArmado').textContent = ultima;

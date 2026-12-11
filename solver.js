@@ -187,9 +187,9 @@ function calcularVentana(preferencias, tipo) {
 
 function claveCategoria(jornada, turno) {
   if (jornada === 'COMPLETA') return 'COMPLETA';
-  if (jornada !== 'SIMPLE') return null;
-  if (CONFIG.CATEGORIAS.SIMPLE) return 'SIMPLE'; // turno único (ej. colonia): el turno no importa
-  if (turno === 'MAÑANA' || turno === 'TARDE') return `SIMPLE|${turno}`;
+  if (jornada !== 'SIMPLE' && jornada !== 'APOYO') return null;
+  if (CONFIG.CATEGORIAS[jornada]) return jornada; // turno único (ej. colonia): el turno no importa
+  if (turno === 'MAÑANA' || turno === 'TARDE') return `${jornada}|${turno}`;
   return null;
 }
 
@@ -216,7 +216,7 @@ function construirModelo(crudas, preferenciasPorPersona = {}, interjurisdicciona
     const turno = (p.turno || '').trim().toUpperCase();
     const cat = claveCategoria(jornada, turno);
     if (!cat) {
-      descartar(jornada === 'SIMPLE' ? `TURNO_NO_CONTEMPLADO (${p.turno || 'vacío'})` : `JORNADA_NO_CONTEMPLADA (${p.jornada || 'vacía'})`);
+      descartar(jornada === 'SIMPLE' || jornada === 'APOYO' ? `TURNO_NO_CONTEMPLADO (${p.turno || 'vacío'})` : `JORNADA_NO_CONTEMPLADA (${p.jornada || 'vacía'})`);
       continue;
     }
     // Dirección donde se la busca (ingreso) y donde se la deja (egreso). Por defecto, la primera.

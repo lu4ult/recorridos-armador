@@ -222,7 +222,7 @@ async function interpretar({ texto, escenario, reglas, personas, vehiculos, revi
   const client = new Anthropic();
   const nombrePorId = Object.fromEntries(personas.map((p) => [String(p.id), p.nombre]));
   const contexto = `Recorrido (escenario): ${escenario.titulo}
-Horario institucional: ${reglas.apertura} a ${reglas.cierre}. Jornada simple ${reglas.jornadas.SIMPLE.horas} h, completa ${reglas.jornadas.COMPLETA.horas} h${reglas.turnosSimples ? ' (la simple en turno mañana o tarde)' : ' (turno único)'}. Los recorridos salen cada ${reglas.salidasCadaMin} min.
+Horario institucional: ${reglas.apertura} a ${reglas.cierre}. Jornada simple ${reglas.jornadas.SIMPLE.horas} h, completa ${reglas.jornadas.COMPLETA.horas} h, apoyo ${reglas.jornadas.APOYO.horas} h${reglas.turnosSimples ? ' (la simple en turno mañana o tarde)' : ' (turno único)'}. Los recorridos salen cada ${reglas.salidasCadaMin} min.
 Regla "Empezar y terminar con todos los vehículos" (el primer ingreso del día sale con todos los vehículos a la misma hora, y el último egreso también): ${reglas.todosEnPuntas ? 'activada' : 'desactivada'}. Se prende o apaga en las reglas del recorrido, no con una indicación.
 Flota: ${vehiculos.join(', ')}
 

@@ -1,19 +1,4 @@
 {
-  "imx9tg9ox67o2": {
-    "tipo": "sin_recorridos",
-    "sentido": "IN",
-    "desde": "11:00",
-    "hasta": null,
-    "referencia": "inicio",
-    "minimo": null,
-    "personas": [],
-    "vehiculo": null,
-    "descripcion": "No hay recorridos de ingreso que salgan a las 11:00 o más tarde",
-    "texto": "No puede haber recorridos con ingreso desde las 11 o más tarde",
-    "activa": false,
-    "legible": "Sin ingresos con hora de recorrido desde las 11:00",
-    "creada": "2026-12-05T02:51:30.705Z"
-  },
   "imxi93jnvg3i4": {
     "tipo": "sin_recorridos",
     "sentido": "IN",
@@ -25,8 +10,91 @@
     "vehiculo": null,
     "descripcion": "Sin ingresos con hora de recorrido desde las 10:00",
     "texto": "Entendí: Querés que ningún ingreso salga después de las 10:30. Lo ideal sería antes de las 10, y 10:30 solo como excepción. Los egresos no los toco, porque por la jornada siempre salen más tarde. Las indicaciones son duras y no pueden expresar «solo como excepción», así que puse el tope en 10:30: ningún ingreso sale después de esa hora. En el último armado, los ingresos de las 11:00 (Jacob Lautaro, Jaure Bruno) y 11:30 (Diaz Brian, Dominguez Maia) se van a adelantar. Los de las 10:00 pueden seguir apareciendo. Si alguna persona no entra en los vehículos antes de ese horario, puede quedar sin recorrido. Ya tenías guardada, apagada, una indicación parecida (sin ingresos desde las 11:00); podés borrarla para que no se superpongan.\nOjo: No puedo hacer que las 10:30 se usen solo como excepción: la regla es dura. Dejé el tope en 10:30 para no dejar a nadie sin lugar. ¿Preferís que el corte sea estricto desde las 10:00 (ningún ingreso a las 10:00 ni después), aunque haya más riesgo de que alguien quede sin recorrido?\nSin ingresos con hora de recorrido desde las 10:31\n\n\nPrefiero que el corte sea a las 10hs",
-    "activa": true,
+    "activa": false,
     "legible": "Sin ingresos con hora de recorrido desde las 10:00",
     "creada": "2026-12-11T00:31:40.363Z"
+  },
+  "imxi9q9tfupe5": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "10:30",
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": null,
+    "descripcion": "Sin ingresos con hora de recorrido desde las 10:30",
+    "texto": "Sin ingresos con hora de recorrido desde las 10:30",
+    "activa": true,
+    "legible": "Sin ingresos con hora de recorrido desde las 10:30",
+    "creada": "2026-12-11T00:49:20.691Z"
+  },
+  "imxi9xumwgj70": {
+    "tipo": "minimo_personas",
+    "sentido": "AMBOS",
+    "desde": null,
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": 3,
+    "personas": [],
+    "vehiculo": null,
+    "descripcion": "Todos los recorridos (ingreso y egreso) llevan al menos 3 personas",
+    "texto": "No puede haber recorridos que salgan para sólo dos personas o menos",
+    "activa": true,
+    "legible": "Recorridos de ingresos y egresos con al menos 3 personas",
+    "creada": "2026-12-11T00:55:14.264Z"
+  },
+  "imxiczkouv4ah": {
+    "tipo": "juntos",
+    "sentido": "AMBOS",
+    "desde": null,
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [
+      "ulnvdWTWsEvwN5hcmGXp",
+      "EJEZp8t4cEMmn2OxZrbo"
+    ],
+    "vehiculo": null,
+    "descripcion": "Masseroni Diego y Jaume Marcos viajan siempre juntos (ingreso y egreso)",
+    "texto": "diego masseroni y marcos jaume siempre buscarlos y llevarlos juntosn en el mismo recorrido, en el furgón",
+    "activa": true,
+    "legible": "Masseroni Diego, Jaume Marcos: siempre juntos (ingresos y egresos)",
+    "creada": "2026-12-11T02:20:33.534Z"
+  },
+  "imxiczkoukqq6": {
+    "tipo": "vehiculo_persona",
+    "sentido": "AMBOS",
+    "desde": null,
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [
+      "ulnvdWTWsEvwN5hcmGXp",
+      "EJEZp8t4cEMmn2OxZrbo"
+    ],
+    "vehiculo": "Furgon",
+    "descripcion": "Masseroni Diego y Jaume Marcos viajan solo en el Furgón (ingreso y egreso)",
+    "texto": "diego masseroni y marcos jaume siempre buscarlos y llevarlos juntosn en el mismo recorrido, en el furgón",
+    "activa": true,
+    "legible": "Masseroni Diego, Jaume Marcos: solo en Furgon (ingresos y egresos)",
+    "creada": "2026-12-11T02:20:33.534Z"
+  },
+  "imxid2q3t0eg9": {
+    "tipo": "vehiculo_persona",
+    "sentido": "AMBOS",
+    "desde": null,
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [
+      "ItQI9zUU9VCIPM4weXkc"
+    ],
+    "vehiculo": "Minibus 15+1",
+    "descripcion": "Gimenez Axel: solo en Minibus 15+1 (ingresos y egresos)",
+    "texto": "AXEL GIMENEZ DEBE SIEMPRE BUSCARSE Y DEJARSE EN LA 15+1",
+    "activa": false,
+    "legible": "Gimenez Axel: solo en Minibus 15+1 (ingresos y egresos)",
+    "creada": "2026-12-11T02:23:00.521Z"
   }
 }

@@ -1,7 +1,7 @@
 {
   "apertura": "09:00",
   "cierre": "15:00",
-  "llegadaAnticipadaMin": 10,
+  "llegadaAnticipadaMin": 15,
   "turnosSimples": false,
   "corrimientoTurnoMin": 60,
   "salidasCadaMin": 30,
@@ -13,7 +13,11 @@
     },
     "COMPLETA": {
       "horas": 5,
-      "margenMin": 30
+      "margenMin": 60
+    },
+    "APOYO": {
+      "horas": 2.5,
+      "margenMin": 15
     }
   }
 }
