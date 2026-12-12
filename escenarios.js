@@ -71,6 +71,10 @@ const ESCENARIOS = {
 
 // Cuánto MÁS que la jornada puede quedarse alguien (llegó unos minutos antes, el egreso sale en la grilla de salidas)
 const EXCESO_ESTADIA_MAX_MIN = 15;
+// Jornada flexible: si la única forma de no dejar a alguien sin recorrido es acortarle o alargarle la
+// jornada más allá de lo que permiten las reglas, se puede hasta estos minutos (con un costo alto, y el
+// armado avisa). Nunca se sale del horario institucional.
+const JORNADA_FLEX_MIN = 60;
 // Los vehículos pueden salir hasta 1:30 antes de la apertura y volver hasta 1:30 después del cierre
 const FRANJA_VEHICULOS_MIN = 90;
 
@@ -122,7 +126,10 @@ function validarReglas(r) {
  * Reglas del front -> categorías que usa el solver. Cada categoría tiene:
  *   llegada: ventana en la que tiene que LLEGAR al CET (objetivo = ideal, o null)
  *   salida:  ventana en la que tiene que SALIR del CET
- *   estadia: minutos entre llegada y salida { min, max, objetivo }
+ *   estadia: minutos entre llegada y salida { min, max, objetivo, minRegla, maxRegla }
+ *            min/max: lo que se acepta como máximo (reglas ± JORNADA_FLEX_MIN, para no dejar a nadie afuera);
+ *            minRegla/maxRegla: lo que piden las reglas (salirse cuesta caro y se avisa)
+ *   llegadaRegla / salidaRegla: las ventanas sin la flexibilidad (para mostrar)
  * Claves: 'SIMPLE|MAÑANA', 'SIMPLE|TARDE', 'APOYO|MAÑANA', 'APOYO|TARDE', 'COMPLETA' (con turnosSimples)
  *         o 'SIMPLE', 'APOYO', 'COMPLETA' (turno único).
  */
@@ -131,14 +138,20 @@ function construirCategorias(r) {
   const C = h(r.cierre);
   const llegaDesde = A - r.llegadaAnticipadaMin;
 
+  const F = JORNADA_FLEX_MIN;
+  const estadiaDe = (corta, D) => ({ min: Math.max(30, corta - F), max: D + EXCESO_ESTADIA_MAX_MIN + F, objetivo: D, minRegla: corta, maxRegla: D + EXCESO_ESTADIA_MAX_MIN });
+  // ventana flexible (para no dejar a nadie afuera) + la de las reglas (para mostrar)
+  const ventana = (min, max, objetivo, minFlex, maxFlex) => ({ flex: { min: minFlex, max: maxFlex, objetivo }, regla: { min, max, objetivo } });
+  const categoria = (ll, sa, estadia) => ({ llegada: ll.flex, salida: sa.flex, estadia, llegadaRegla: ll.regla, salidaRegla: sa.regla });
+
   const libre = ({ horas, margenMin }) => {
     const D = horas * 60;
     const corta = D - margenMin;
-    return {
-      llegada: { min: llegaDesde, max: C - corta, objetivo: null },
-      salida: { min: A + corta, max: C, objetivo: null },
-      estadia: { min: corta, max: D + EXCESO_ESTADIA_MAX_MIN, objetivo: D },
-    };
+    return categoria(
+      ventana(llegaDesde, C - corta, null, llegaDesde, Math.min(C - 30, C - corta + F)),
+      ventana(A + corta, C, null, Math.max(A + 30, A + corta - F), C),
+      estadiaDe(corta, D),
+    );
   };
 
   const cats = { COMPLETA: libre(r.jornadas.COMPLETA) };
@@ -148,20 +161,22 @@ function construirCategorias(r) {
     const D = S.horas * 60;
     const m = S.margenMin;
     const corre = r.corrimientoTurnoMin;
-    const estadia = { min: D - m, max: D + EXCESO_ESTADIA_MAX_MIN, objetivo: D };
+    const estadia = estadiaDe(D - m, D);
     // MAÑANA: lo ideal es apertura -> apertura + jornada; se puede correr hasta `corre` más tarde
-    cats[`${j}|MAÑANA`] = {
-      llegada: { min: llegaDesde, max: A + corre + m, objetivo: A },
-      salida: { min: A + D - m, max: Math.min(C, A + corre + D + EXCESO_ESTADIA_MAX_MIN), objetivo: A + D },
+    const salMaxM = Math.min(C, A + corre + D + EXCESO_ESTADIA_MAX_MIN);
+    cats[`${j}|MAÑANA`] = categoria(
+      ventana(llegaDesde, A + corre + m, A, llegaDesde, Math.min(C - 30, A + corre + m + F)),
+      ventana(A + D - m, salMaxM, A + D, Math.max(A + 30, A + D - m - F), Math.min(C, salMaxM + F)),
       estadia,
-    };
+    );
     // TARDE: lo ideal es cierre - jornada -> cierre; se puede correr hasta `corre` más temprano
     // (puede llegar llegadaAnticipadaMin antes de su horario y espera)
-    cats[`${j}|TARDE`] = {
-      llegada: { min: Math.max(llegaDesde, C - D - corre - m - r.llegadaAnticipadaMin), max: C - D + m, objetivo: C - D },
-      salida: { min: C - corre - m, max: C, objetivo: C },
+    const llMinT = Math.max(llegaDesde, C - D - corre - m - r.llegadaAnticipadaMin);
+    cats[`${j}|TARDE`] = categoria(
+      ventana(llMinT, C - D + m, C - D, Math.max(llegaDesde, llMinT - F), Math.min(C - 30, C - D + m + F)),
+      ventana(C - corre - m, C, C, Math.max(A + 30, C - corre - m - F), C),
       estadia,
-    };
+    );
   }
   return cats;
 }
@@ -182,10 +197,10 @@ function resumenCategorias(cats) {
   const horas = (m) => `${+(m / 60).toFixed(2)} h`;
   return Object.entries(cats).map(([cat, c]) => ({
     categoria: cat,
-    llegada: rango(c.llegada),
-    salida: rango(c.salida),
-    estadia: `${horas(c.estadia.objetivo)} (mín. ${horas(c.estadia.min)})`,
+    llegada: rango(c.llegadaRegla || c.llegada),
+    salida: rango(c.salidaRegla || c.salida),
+    estadia: `${horas(c.estadia.objetivo)} (mín. ${horas(c.estadia.minRegla ?? c.estadia.min)})`,
   }));
 }
 
-module.exports = { JORNADAS, JORNADAS_CON_TURNO, ESCENARIOS, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };
+module.exports = { JORNADA_FLEX_MIN, JORNADAS, JORNADAS_CON_TURNO, ESCENARIOS, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };

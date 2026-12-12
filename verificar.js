@@ -69,7 +69,7 @@ async function verificar(rutas, { log = console.log } = {}) {
         if (viaje > CONFIG.VIAJE_MAX_MIN + 1e-6) err(`viaje ${viaje.toFixed(0)}min > máx (${p.nombre})`);
       }
     });
-    r._ocup = Math.ceil(D / 15) * 15;
+    r._ocup = D; // el vehículo está ocupado hasta que vuelve al CET
     (ocupPorVeh[r.vehiculo] = ocupPorVeh[r.vehiculo] || []).push(r);
   }
 

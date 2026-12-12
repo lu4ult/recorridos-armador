@@ -478,6 +478,10 @@
       padding-left: 18px;
     }
 
+    .indicaciones .ayuda.ok {
+      color: #1a7f37;
+    }
+
     .propuesta .error,
     .indicaciones .error {
       color: var(--danger);
@@ -505,6 +509,16 @@
 
     .lista-indicaciones li span {
       flex: 1;
+    }
+
+    .lista-indicaciones label.obligatoria {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .lista-indicaciones button {
@@ -663,9 +677,15 @@
     </div>
     <section class="indicaciones armado">
       <h2>Último armado
+        <select id="modoArmado" title="Qué arma: todo, solo los ingresos (para acomodarlos a mano en CIMBRAPP), o solo los egresos respetando los ingresos que ya están en CIMBRAPP">
+          <option value="TODO">Ingresos y egresos</option>
+          <option value="INGRESOS">Solo ingresos</option>
+          <option value="EGRESOS">Solo egresos (con los ingresos de CIMBRAPP)</option>
+        </select>
         <button type="button" id="btnArmar" class="principal" title="Arma el recorrido elegido con las reglas, preferencias e indicaciones de esta página, y sube la propuesta a CIMBRAPP. Es lo mismo que correr node index.js.">Armar y subir</button>
         <button type="button" id="btnActualizarArmado" title="Volver a leer el resultado del último armado">Actualizar</button>
       </h2>
+      <p class="ayuda" id="ayudaModoArmado"></p>
       <div id="progresoArmado" class="progreso-armado" hidden>
         <div class="estado"><span id="estadoArmado"></span><span class="ultima" id="ultimaLineaArmado"></span></div>
         <details><summary>Ver todo lo que va haciendo</summary><pre id="logArmado"></pre></details>
@@ -673,10 +693,27 @@
       <div id="ultimoArmado" class="ayuda">Cargando…</div>
     </section>
     <section class="indicaciones">
+      <h2>Ajustes puntuales</h2>
+      <p class="ayuda">Cambios a mano sobre la propuesta <strong>tal como está ahora en CIMBRAPP</strong> (con lo que hayas cambiado allá), sin volver a armar todo (por ejemplo: <em>"pasá a Villavicencio al ingreso de las 8"</em>).
+        Se puede mover, sacar o intercambiar personas; si a alguien ya no le cierra la jornada, el otro sentido se le acomoda solo.
+        Si para hacerlo hay que romper una jornada o un horario, se hace igual y te avisa (puede ser un paso intermedio); incluso si queda algo imposible (que no entren, o un vehículo en dos recorridos a la vez), como paso intermedio, con un aviso para que lo corrijas.
+        Los recorridos que el ajuste no toca se suben tal cual están en CIMBRAPP, con su orden, chofer y auxiliar.
+        Primero te muestra qué cambiaría; al tocar <strong>Guardar y subir</strong> se guarda y se sube a CIMBRAPP en el momento.
+        Ojo: un nuevo <strong>Armar y subir</strong> pisa estos ajustes. Si querés que algo valga siempre, usá una indicación.</p>
+      <textarea id="textoAjuste" placeholder="¿Qué querés ajustar del último armado?"></textarea>
+      <div class="acciones">
+        <button type="button" class="principal" id="btnProbarAjuste">Probar</button>
+        <span id="estadoAjuste" class="ayuda"></span>
+      </div>
+      <div id="resultadoAjuste"></div>
+      <div id="historialAjustes" class="armado"></div>
+    </section>
+    <section class="indicaciones">
       <h2>Indicaciones</h2>
       <p class="ayuda">Escribí con tus palabras qué querés que haga el armado (por ejemplo: <em>"el ingreso de las 11 con dos personas, sacalo"</em>).
         Claude lo traduce a una indicación, te muestra qué entendió y, si confirmás, queda guardada para este recorrido:
-        el armado la respeta siempre, hasta que la apagues o la borres.</p>
+        el armado la respeta hasta que la apagues o la borres. Si cumplirla dejaría a alguien sin recorrido, la rompe y te avisa;
+        tildá <strong>obligatoria</strong> en las que no se pueden romper nunca.</p>
       <textarea id="textoIndicacion" placeholder="¿Qué querés cambiar?"></textarea>
       <div class="acciones">
         <button type="button" class="principal" id="btnInterpretar">Interpretar</button>
@@ -710,6 +747,16 @@
     </table>
     <div id="vacio" class="vacio" style="display:none">Sin resultados.</div>
   </main>
+
+  <section class="indicaciones armado jornadas-reales">
+    <h2>Jornadas en CIMBRAPP
+      <button type="button" id="btnJornadas" title="Volver a leer la propuesta de CIMBRAPP">Actualizar</button>
+      <button type="button" id="btnJornadasWord" title="Descarga esta misma información (leída de CIMBRAPP en este momento) como documento de Word">Descargar en Word</button>
+    </h2>
+    <p class="ayuda">Cuánto se queda cada persona en el CET según la propuesta <strong>tal como está ahora en CIMBRAPP</strong>
+      (con lo que hayas cambiado allá): desde que llega con el ingreso hasta que sale con el egreso. Arriba, las que no cumplen las reglas de su jornada.</p>
+    <div id="jornadasReales"></div>
+  </section>
 
   <script>
     // sentido: en qué dirección aplica (ingreso = donde se la busca, egreso = donde se la deja)
@@ -788,7 +835,10 @@
       indicaciones = ind;
       propuesta = null;
       pintarIndicaciones();
+      resultadoAjuste = null;
+      pintarAjuste();
       cargarUltimoArmado();
+      cargarJornadas();
 
       // Formato viejo (solo por personaId) = dirección 0. Se migra acá; se persiste en el próximo guardado.
       for (const p of personas) {
@@ -1060,6 +1110,10 @@
     const GRUPOS_AVISO = [
       { tipos: ['SIN_LUGAR'], titulo: 'Quedaron sin recorrido', grave: true, abierto: true },
       { tipos: ['VEHICULO_SIN_PUNTA'], titulo: 'Vehículos que no empiezan o no terminan', grave: true, abierto: true },
+      { tipos: ['INDICACION_FLEXIBLE_ROTA'], titulo: 'Indicaciones que no se cumplieron (para no dejar a nadie afuera)', grave: true, abierto: true },
+      { tipos: ['JORNADA_FUERA'], titulo: 'Jornadas más cortas o más largas que las reglas', grave: true, abierto: true },
+      { tipos: ['AJUSTE_IMPOSIBLE'], titulo: 'Recorridos que así como están NO se pueden hacer (pasos intermedios a corregir)', grave: true, abierto: true },
+      { tipos: ['FUERA_DE_REGLA'], titulo: 'Recorridos fuera de las reglas (por ajustes a mano)', grave: true, abierto: true },
       { tipos: ['PREFERENCIA_CONTRADICTORIA', 'PREFERENCIA_SIN_USO', 'PREFERENCIA_HUERFANA'], titulo: 'Preferencias que no se aplicaron' },
     ];
     const MOTIVOS = {
@@ -1097,6 +1151,7 @@
         return;
       }
       if (escenario !== id) return;
+      pintarHistorialAjustes(d);
       if (!d.hay) {
         caja.innerHTML = 'Todavía no se armó este recorrido. Tocá <strong>Armar y subir</strong>.';
         return;
@@ -1107,13 +1162,19 @@
       if (r) {
         partes.push(`<strong>${r.cubiertas} de ${r.personas}</strong> personas con ingreso y egreso`);
         partes.push(`${r.recorridos.total} recorridos (${r.recorridos.ingreso} ingresos, ${r.recorridos.egreso} egresos)`);
+        if (r.modo === 'INGRESOS') partes.push('<strong>solo ingresos</strong>');
+        if (r.modo === 'EGRESOS') partes.push('<strong>solo egresos</strong> (sobre los ingresos de CIMBRAPP)');
         if (r.indicacionesActivas) partes.push(`${r.indicacionesActivas} indicaciones aplicadas`);
         partes.push(r.verificacion.length ? `<span class="error">la verificación encontró ${r.verificacion.length} problemas</span>` : '<span class="ok">verificación OK</span>');
         partes.push({
           ok: `<span class="ok">subido a CIMBRAPP como "${esc(r.nombrePropuesta)}"</span>`,
           error: `<span class="error">no se pudo subir: ${esc(r.subida.error)}</span>`,
           subiendo: '<span class="error">la subida no terminó (se cortó el proceso)</span>',
+          pendiente: `<span class="error">tiene ${r.ajustes || ''} ajustes puntuales sin subir</span>`,
         }[r.subida.estado] || '');
+        if (r.subida.estado === 'pendiente' || r.subida.estado === 'error') {
+          partes.push(`<button type="button" class="principal" onclick="subirArmado()">${r.subida.estado === 'error' ? 'Reintentar subida' : 'Subir a CIMBRAPP'}</button>`);
+        }
       }
       const v = d.revisar;
       const avisos = v.advertencias || [];
@@ -1143,6 +1204,118 @@
 
     document.getElementById('btnActualizarArmado').addEventListener('click', cargarUltimoArmado);
 
+    // ---- Ajustes puntuales: Claude traduce el cambio, el servidor lo prueba sobre el último armado ----
+    let resultadoAjuste = null;
+
+    function pintarHistorialAjustes(d) {
+      const caja = document.getElementById('historialAjustes');
+      const btn = document.getElementById('btnProbarAjuste');
+      // el ajuste parte de la propuesta tal como está en CIMBRAPP: siempre se puede intentar
+      btn.disabled = false;
+      btn.title = '';
+      if (!d.hay) { caja.innerHTML = ''; return; }
+      const lista = d.ajustes || [];
+      caja.innerHTML = lista.length ? grupoHtml('Ajustes hechos sobre este armado', lista.map((a) => {
+        const cuando = new Date(a.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+        return `<li><strong>${esc(a.texto)}</strong> <span class="detalle">(${esc(cuando)})</span><ul>${(a.cambios || []).map((c) => `<li class="detalle">${esc(c)}</li>`).join('')}</ul></li>`;
+      })) : '';
+    }
+
+    function pintarAjuste() {
+      const caja = document.getElementById('resultadoAjuste');
+      const r = resultadoAjuste;
+      if (!r) { caja.innerHTML = ''; return; }
+      const lista = (titulo, items, clase = '') => items.length ? `<div style="margin-top:6px"><strong>${titulo}</strong><ul>${items.map((x) => `<li class="${clase}">${esc(x)}</li>`).join('')}</ul></div>` : '';
+      caja.innerHTML = `<div class="propuesta">
+        <div><strong>Entendí:</strong> ${esc(r.entendi)}</div>
+        ${r.pregunta ? `<div style="margin-top:6px"><strong>Necesito saber:</strong> ${esc(r.pregunta)}</div>` : ''}
+        ${lista('Ajustes:', r.ajustes)}
+        ${lista('Qué cambia:', r.cambios)}
+        ${lista('Avisos:', r.avisos)}
+        ${lista(r.cambios.length ? 'No se puede guardar:' : 'No se pudo:', r.errores, 'error')}
+        <div class="acciones">
+          ${r.guardable ? '<button type="button" class="principal" onclick="guardarAjuste(this)">Guardar y subir</button>' : ''}
+          <button type="button" onclick="descartarAjuste()">${r.guardable ? 'Descartar' : 'Cerrar'}</button>
+        </div>
+      </div>`;
+    }
+
+    async function probarAjuste() {
+      const texto = document.getElementById('textoAjuste').value.trim();
+      const estado = document.getElementById('estadoAjuste');
+      const btn = document.getElementById('btnProbarAjuste');
+      if (!texto || btn.disabled) return;
+      btn.disabled = true;
+      estado.className = 'ayuda';
+      estado.textContent = 'Pensando y probando el cambio…';
+      resultadoAjuste = null;
+      pintarAjuste();
+      const id = escenario;
+      try {
+        const res = await fetch(urlDato('ajustes/probar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Error');
+        if (escenario !== id) return;
+        resultadoAjuste = body;
+        estado.textContent = '';
+      } catch (err) {
+        estado.className = 'ayuda error';
+        estado.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+      pintarAjuste();
+    }
+
+    async function guardarAjuste(btn) {
+      const estado = document.getElementById('estadoAjuste');
+      if (btn) btn.disabled = true;
+      estado.className = 'ayuda';
+      estado.textContent = 'Guardando y subiendo a CIMBRAPP...';
+      try {
+        const res = await fetch(urlDato('ajustes/confirmar'), { method: 'POST' });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Error');
+        resultadoAjuste = null;
+        document.getElementById('textoAjuste').value = '';
+        if (body.subida && body.subida.ok) {
+          estado.className = 'ayuda ok';
+          estado.textContent = 'Ajuste guardado y subido a CIMBRAPP.';
+        } else {
+          estado.className = 'ayuda error';
+          estado.textContent = 'El ajuste se guardó, pero no se pudo subir: ' + ((body.subida && body.subida.error) || 'error desconocido') + ' Podés reintentar con "Reintentar subida".';
+        }
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        estado.className = 'ayuda error';
+        estado.textContent = err.message;
+      }
+      pintarAjuste();
+      cargarUltimoArmado();
+    }
+
+    function descartarAjuste() {
+      resultadoAjuste = null;
+      pintarAjuste();
+    }
+
+    async function subirArmado() {
+      if (!confirm('Se va a subir a CIMBRAPP el último armado de "' + tituloDe(escenario) + '", con sus ajustes puntuales (reemplaza la propuesta ya subida con ese nombre). ¿Seguir?')) return;
+      try {
+        const res = await fetch(urlDato('subir'), { method: 'POST' });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Error');
+      } catch (err) {
+        alert(err.message);
+      }
+      cargarUltimoArmado();
+    }
+
+    document.getElementById('btnProbarAjuste').addEventListener('click', probarAjuste);
+    document.getElementById('textoAjuste').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) probarAjuste();
+    });
+
     // ---- Armar y subir desde acá: el servidor corre node index.js y vamos mostrando lo que hace ----
     let lineasArmado = 0;
     let armadoCorriendo = false;
@@ -1159,11 +1332,17 @@
     async function armar() {
       if (armadoCorriendo) return;
       const titulo = tituloDe(escenario);
-      if (!confirm('Se va a armar "' + titulo + '" y subir la propuesta a CIMBRAPP (reemplaza la que ya esté subida con ese nombre).\n\nTarda unos 5 minutos. Mientras tanto podés seguir usando la página. ¿Seguir?')) return;
+      const modo = document.getElementById('modoArmado').value;
+      const que = {
+        TODO: 'Se van a armar los ingresos y egresos de "' + titulo + '" y subir la propuesta a CIMBRAPP (reemplaza la que ya esté subida con ese nombre).',
+        INGRESOS: 'Se van a armar SOLO LOS INGRESOS de "' + titulo + '" y subirlos a CIMBRAPP. Los egresos de la propuesta quedan vacíos: cuando termines de acomodar los ingresos, armá "Solo egresos".',
+        EGRESOS: 'Se van a armar SOLO LOS EGRESOS de "' + titulo + '", respetando los ingresos que están ahora en CIMBRAPP (no se tocan), y subirlos.',
+      }[modo];
+      if (!confirm(que + '\n\nPuede tardar varios minutos. Mientras tanto podés seguir usando la página. ¿Seguir?')) return;
       const btn = document.getElementById('btnArmar');
       btn.disabled = true;
       try {
-        const res = await fetch('/api/armado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: escenario }) });
+        const res = await fetch('/api/armado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: escenario, modo }) });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Error');
       } catch (err) {
@@ -1223,6 +1402,63 @@
     }
 
     document.getElementById('btnArmar').addEventListener('click', armar);
+
+    // ---- Jornadas en CIMBRAPP ----
+    const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+    const duracionTexto = (m) => {
+      const h = Math.floor(m / 60);
+      const r = Math.round(m % 60);
+      return r ? `${h} h ${r} min` : `${h} h`;
+    };
+    async function cargarJornadas() {
+      const caja = document.getElementById('jornadasReales');
+      const id = escenario;
+      caja.innerHTML = '<p class="ayuda">Leyendo CIMBRAPP...</p>';
+      let d;
+      try {
+        const res = await fetch(urlDato('jornadas'));
+        d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+      } catch (err) {
+        caja.innerHTML = `<p class="ayuda error">${esc(err.message)}</p>`;
+        return;
+      }
+      if (id !== escenario) return; // se cambió de recorrido mientras cargaba
+      if (!d.hay) { caja.innerHTML = `<p class="ayuda">La propuesta "${esc(d.nombrePropuesta)}" todavía no está en CIMBRAPP.</p>`; return; }
+      const linea = (p) => {
+        const det = p.llega != null && p.sale != null ? ` (llega ${hm(p.llega)}, sale ${hm(p.sale)})` : '';
+        const ideal = p.objetivo != null ? duracionTexto(p.objetivo) : '';
+        const permite = p.min != null ? `entre ${duracionTexto(p.min)} y ${duracionTexto(p.max)}` : '';
+        const texto = {
+          OK: `jornada de ${duracionTexto(p.jornada || 0)}${det}`,
+          CORTA: `jornada de ${duracionTexto(p.jornada || 0)}${det} en vez de ${ideal}: más corta de lo que permiten las reglas (${permite})`,
+          LARGA: `jornada de ${duracionTexto(p.jornada || 0)}${det} en vez de ${ideal}: más larga de lo que permiten las reglas (${permite})`,
+          SIN_INGRESO: `tiene egreso (${esc(p.egreso)}) pero no ingreso`,
+          SIN_EGRESO: `tiene ingreso (${esc(p.ingreso)}, llega ${hm(p.llega)}) pero no egreso`,
+          SIN_RECORRIDO: 'sin ingreso ni egreso',
+          NO_CUENTA: `está en la propuesta${p.ingreso ? ` (ingreso ${esc(p.ingreso)})` : ''}${p.egreso ? ` (egreso ${esc(p.egreso)})` : ''} pero no cuenta en este recorrido`,
+        }[p.estado];
+        return `<li><strong>${esc(p.nombre)}</strong>${p.categoria ? ` <span class="detalle">(${esc(p.categoria.replace('|', ' '))})</span>` : ''}: ${texto}.</li>`;
+      };
+      const de = (...estados) => d.personas.filter((p) => estados.includes(p.estado)).map(linea);
+      let html = '';
+      html += grupoHtml('Jornadas fuera de las reglas', de('CORTA', 'LARGA'), { grave: true, abierto: true });
+      html += grupoHtml('Con un solo sentido o sin recorrido', de('SIN_INGRESO', 'SIN_EGRESO', 'SIN_RECORRIDO'), { grave: true, abierto: true });
+      html += grupoHtml('En la propuesta pero no cuentan en este recorrido', de('NO_CUENTA'), { grave: true, abierto: true });
+      html += grupoHtml('Todas las jornadas', d.personas.filter((p) => p.jornada != null).map(linea), { abierto: true });
+      html += grupoHtml('No entran al armado (no se les arma recorrido)', (d.noCuentan || []).map((x) => `<li><strong>${esc(x.nombre)}</strong>: <span class="detalle">${esc(motivoLegible(x.motivo))}</span></li>`));
+      caja.innerHTML = html || '<p class="ayuda">No hay recorridos en la propuesta.</p>';
+    }
+    document.getElementById('btnJornadas').addEventListener('click', cargarJornadas);
+    document.getElementById('btnJornadasWord').addEventListener('click', () => { window.location.href = urlDato('jornadas.docx'); });
+    const AYUDA_MODO = {
+      TODO: '<strong>Ingresos y egresos:</strong> arma todo desde cero y reemplaza la propuesta en CIMBRAPP. Lo que hayas cambiado a mano allá en los recorridos se pierde (chofer, auxiliar y la marca de actual se conservan).',
+      INGRESOS: '<strong>Solo ingresos:</strong> arma desde cero (pensando en que a cada uno le cierre la jornada) pero sube solo los ingresos; los egresos de la propuesta quedan vacíos. Después acomodá los ingresos a mano en CIMBRAPP y armá <strong>Solo egresos</strong>.',
+      EGRESOS: '<strong>Solo egresos:</strong> trae de CIMBRAPP los ingresos tal como están ahora (con lo que acomodaste a mano) y no los toca: arma solo los egresos, para que a cada uno le cierre la jornada con su ingreso. Quien no tiene ingreso allá, no lleva egreso.',
+    };
+    const pintarAyudaModo = () => { document.getElementById('ayudaModoArmado').innerHTML = AYUDA_MODO[document.getElementById('modoArmado').value]; };
+    document.getElementById('modoArmado').addEventListener('change', pintarAyudaModo);
+    pintarAyudaModo();
     seguirArmado();
 
     // ---- Indicaciones (Claude traduce el pedido; se guardan solo si se confirman) ----
@@ -1234,6 +1470,9 @@
         <li class="${i.activa === false ? 'apagada' : ''}" title="Pedido original: ${esc(i.texto)}">
           <input type="checkbox" ${i.activa === false ? '' : 'checked'} onchange="activarIndicacion('${esc(id)}', this.checked)" title="Destildá para apagarla sin borrarla" />
           <span>${esc(i.legible || i.descripcion)}</span>
+          <label class="obligatoria" title="Tildada: nunca se rompe, aunque deje a alguien sin recorrido. Destildada (flexible): se cumple siempre que se pueda; si la única forma de no dejar a alguien afuera es romperla, se rompe y el armado avisa.">
+            <input type="checkbox" ${i.obligatoria === true ? 'checked' : ''} onchange="obligatoriaIndicacion('${esc(id)}', this.checked)" /> obligatoria
+          </label>
           <button type="button" onclick="borrarIndicacion('${esc(id)}')" title="Borrar">✕</button>
         </li>`).join('');
       const caja = document.getElementById('propuesta');
@@ -1293,6 +1532,12 @@
 
     function descartarPropuesta() {
       propuesta = null;
+      pintarIndicaciones();
+    }
+
+    function obligatoriaIndicacion(id, obligatoria) {
+      indicaciones[id].obligatoria = obligatoria;
+      guardar('indicaciones');
       pintarIndicaciones();
     }
 

@@ -25,7 +25,7 @@
     "vehiculo": null,
     "descripcion": "Sin ingresos con hora de recorrido desde las 10:30",
     "texto": "Sin ingresos con hora de recorrido desde las 10:30",
-    "activa": true,
+    "activa": false,
     "legible": "Sin ingresos con hora de recorrido desde las 10:30",
     "creada": "2026-12-11T00:49:20.691Z"
   },
@@ -40,7 +40,7 @@
     "vehiculo": null,
     "descripcion": "Todos los recorridos (ingreso y egreso) llevan al menos 3 personas",
     "texto": "No puede haber recorridos que salgan para sólo dos personas o menos",
-    "activa": true,
+    "activa": false,
     "legible": "Recorridos de ingresos y egresos con al menos 3 personas",
     "creada": "2026-12-11T00:55:14.264Z"
   },
@@ -96,5 +96,50 @@
     "activa": false,
     "legible": "Gimenez Axel: solo en Minibus 15+1 (ingresos y egresos)",
     "creada": "2026-12-11T02:23:00.521Z"
+  },
+  "imxievr8xe82w": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "09:50",
+    "hasta": "10:10",
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": "Minibus 15+1",
+    "descripcion": "El Minibus 15+1 no hace ingresos a las 10:00",
+    "texto": "sólo el furgón puede tener un recorrido a las 10hs para los casos que queden colgados",
+    "activa": false,
+    "legible": "Sin ingresos en Minibus 15+1 con hora de recorrido entre 09:50 y 10:10",
+    "creada": "2026-12-11T03:13:34.641Z"
+  },
+  "imxievr8xeqsz": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "09:50",
+    "hasta": "10:10",
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": "Minibus 9+1",
+    "descripcion": "El Minibus 9+1 no hace ingresos a las 10:00",
+    "texto": "sólo el furgón puede tener un recorrido a las 10hs para los casos que queden colgados",
+    "activa": false,
+    "legible": "Sin ingresos en Minibus 9+1 con hora de recorrido entre 09:50 y 10:10",
+    "creada": "2026-12-11T03:13:34.641Z"
+  },
+  "imxjbhklrp7zg": {
+    "tipo": "sin_recorridos",
+    "sentido": "IN",
+    "desde": "11:00",
+    "hasta": null,
+    "referencia": "inicio",
+    "minimo": null,
+    "personas": [],
+    "vehiculo": null,
+    "descripcion": "Sin ingresos con hora de recorrido desde las 11:00",
+    "texto": "Sin ingresos con hora de recorrido desde las 11:00",
+    "activa": true,
+    "legible": "Sin ingresos con hora de recorrido desde las 11:00",
+    "creada": "2026-12-11T18:26:20.175Z"
   }
 }

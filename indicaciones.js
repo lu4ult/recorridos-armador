@@ -17,8 +17,9 @@
 //   texto       lo que escribió la persona usuaria
 //   activa      false = guardada pero no se aplica
 //
-// Todas son DURAS: si una indicación deja a alguien sin opción, queda sin recorrido
-// (y aparece en las advertencias).
+//   obligatoria true  = DURA: nunca se rompe (si deja a alguien sin opción, queda sin recorrido)
+//               false / sin dato = FLEXIBLE: se cumple siempre que se pueda; si la única forma de no
+//               dejar a alguien afuera es romperla, se rompe y el armado avisa (VER solver.js)
 
 const { hhmmAMin, minAHhmm } = require('./utils');
 
@@ -90,48 +91,47 @@ function describir(ind, nombrePorId = {}) {
 }
 
 /**
- * Arma el filtro que usa el solver. Devuelve null si no hay indicaciones activas, o
- * permitido({ dir, personaIds, inicio, horaCet, vehiculo }) -> boolean para cada
- * opción (recorrido + hora + vehículo).
+ * Arma el chequeo que usa el solver. Devuelve null si no hay indicaciones activas, o
+ * evaluar({ dir, personaIds, inicio, horaCet, vehiculo }) -> { prohibido, incumple } para cada
+ * opción (recorrido + hora + vehículo):
+ *   prohibido  true si rompe alguna indicación OBLIGATORIA (esa opción no se usa nunca)
+ *   incumple   textos de las indicaciones FLEXIBLES que rompe (se usa solo si no queda otra
+ *              para no dejar a alguien afuera, y se avisa)
  */
 function crearFiltro(indicacionesObj) {
   const lista = Object.values(indicacionesObj || {}).filter((i) => i && i.activa !== false && validarIndicacion(i).length === 0);
   if (!lista.length) return null;
   const preparadas = lista.map((i) => ({
     ...i,
+    texto: i.legible || describir(i),
     personas: new Set((i.personas || []).map(String)),
     lo: i.desde ? hhmmAMin(i.desde) : -Infinity,
     hi: i.hasta ? hhmmAMin(i.hasta) : Infinity,
   }));
-  return function permitido({ dir, personaIds, inicio, horaCet, vehiculo }) {
-    for (const i of preparadas) {
-      if (i.sentido !== 'AMBOS' && i.sentido !== dir) continue;
-      const hora = i.referencia === 'cet' ? horaCet : inicio;
-      const enFranja = hora >= i.lo - 1e-9 && hora <= i.hi + 1e-9;
-      const cuantas = personaIds.filter((id) => i.personas.has(id)).length;
-      switch (i.tipo) {
-        case 'minimo_personas':
-          if (enFranja && personaIds.length < i.minimo) return false;
-          break;
-        case 'sin_recorridos':
-          if (enFranja && (!i.vehiculo || i.vehiculo === vehiculo)) return false;
-          break;
-        case 'horario_persona':
-          if (cuantas && !enFranja) return false;
-          break;
-        case 'juntos':
-          if (cuantas && cuantas < i.personas.size) return false;
-          break;
-        case 'separados':
-          if (cuantas > 1) return false;
-          break;
-        case 'vehiculo_persona':
-          if (cuantas && vehiculo !== i.vehiculo) return false;
-          break;
-        default:
-      }
+  const rompe = (i, { dir, personaIds, inicio, horaCet, vehiculo }) => {
+    if (i.sentido !== 'AMBOS' && i.sentido !== dir) return false;
+    const hora = i.referencia === 'cet' ? horaCet : inicio;
+    const enFranja = hora >= i.lo - 1e-9 && hora <= i.hi + 1e-9;
+    const cuantas = personaIds.filter((id) => i.personas.has(id)).length;
+    switch (i.tipo) {
+      case 'minimo_personas': return enFranja && personaIds.length < i.minimo;
+      case 'sin_recorridos': return enFranja && (!i.vehiculo || i.vehiculo === vehiculo);
+      case 'horario_persona': return cuantas > 0 && !enFranja;
+      case 'juntos': return cuantas > 0 && cuantas < i.personas.size;
+      case 'separados': return cuantas > 1;
+      case 'vehiculo_persona': return cuantas > 0 && vehiculo !== i.vehiculo;
+      default: return false;
     }
-    return true;
+  };
+  return function evaluar(op) {
+    let prohibido = false;
+    const incumple = [];
+    for (const i of preparadas) {
+      if (!rompe(i, op)) continue;
+      if (i.obligatoria === true) prohibido = true;
+      else incumple.push(i.texto);
+    }
+    return { prohibido, incumple };
   };
 }
 
@@ -184,7 +184,7 @@ Campos:
 - desde / hasta: HH:MM, null = sin límite. Para "el recorrido de las 11" usá una franja chica alrededor de esa hora (ej. 10:50 a 11:10) según el listado.
 - personas: SOLO ids exactos de la lista. Si un nombre es ambiguo o no está, preguntá.
 - vehiculo: uno de los nombres exactos de la flota, o null.
-- Todas las indicaciones son duras: si dejan a alguien sin ninguna opción, esa persona queda sin recorrido. Avisalo en "entendi" cuando sea un riesgo razonable (por ejemplo, si con un mínimo de personas alguien que vive lejos podría quedar sin lugar).
+- Las indicaciones se guardan como flexibles: el armado las cumple siempre que pueda, y si la única forma de no dejar a alguien sin recorrido es romper una, la rompe y lo avisa. Quien coordina puede marcar una como obligatoria (no se rompe nunca, aunque alguien quede sin recorrido) con un tilde en la lista; vos no lo decidís. Si el pedido dice que algo no puede pasar "nunca, bajo ningún concepto", mencioná en "entendi" que conviene tildarla como obligatoria y que eso puede dejar a alguien sin lugar.
 
 Las reglas generales (horario institucional, duración de las jornadas, cada cuántos minutos salen los recorridos, empezar y terminar con todos los vehículos) se cambian en el recuadro de reglas del recorrido, arriba en el front: si el pedido es sobre eso, no armes una indicación; decile dónde cambiarlo.
 
@@ -217,9 +217,28 @@ function resumenArmado(revision) {
  * Le pide a Claude que traduzca `texto` a indicaciones. Devuelve
  * { entendi, pregunta, indicaciones: [...con errores y descripcion legible] }.
  */
-async function interpretar({ texto, escenario, reglas, personas, vehiculos, revision, indicacionesActuales }) {
+/** Le pide a Claude una respuesta con la forma de `esquema` (JSON Schema) y la devuelve ya parseada */
+async function pedirJson({ system, contenido, esquema }) {
   const Anthropic = require('@anthropic-ai/sdk');
   const client = new Anthropic();
+  const resp = await client.beta.messages.create({
+    model: MODELO,
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    thinking: { type: 'adaptive' },
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: esquema } },
+    system,
+    messages: [{ role: 'user', content: contenido }],
+  });
+  if (resp.stop_reason === 'refusal') throw new Error('Claude no pudo procesar este pedido. Probá escribirlo de otra forma.');
+  if (resp.stop_reason === 'max_tokens') throw new Error('La respuesta de Claude quedó cortada. Probá con un pedido más corto.');
+  const bloque = resp.content.find((b) => b.type === 'text');
+  if (!bloque) throw new Error('Claude no devolvió respuesta');
+  return JSON.parse(bloque.text);
+}
+
+async function interpretar({ texto, escenario, reglas, personas, vehiculos, revision, indicacionesActuales }) {
   const nombrePorId = Object.fromEntries(personas.map((p) => [String(p.id), p.nombre]));
   const contexto = `Recorrido (escenario): ${escenario.titulo}
 Horario institucional: ${reglas.apertura} a ${reglas.cierre}. Jornada simple ${reglas.jornadas.SIMPLE.horas} h, completa ${reglas.jornadas.COMPLETA.horas} h, apoyo ${reglas.jornadas.APOYO.horas} h${reglas.turnosSimples ? ' (la simple en turno mañana o tarde)' : ' (turno único)'}. Los recorridos salen cada ${reglas.salidasCadaMin} min.
@@ -235,21 +254,7 @@ ${Object.values(indicacionesActuales || {}).map((i) => `- ${describir(i, nombreP
 Último armado:
 ${resumenArmado(revision)}`;
 
-  const resp = await client.beta.messages.create({
-    model: MODELO,
-    max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    thinking: { type: 'adaptive' },
-    output_config: { effort: 'medium', format: { type: 'json_schema', schema: ESQUEMA } },
-    system: instrucciones(),
-    messages: [{ role: 'user', content: `${contexto}\n\nPedido de quien coordina:\n${texto}` }],
-  });
-  if (resp.stop_reason === 'refusal') throw new Error('Claude no pudo procesar este pedido. Probá escribirlo de otra forma.');
-  if (resp.stop_reason === 'max_tokens') throw new Error('La respuesta de Claude quedó cortada. Probá con un pedido más corto.');
-  const bloque = resp.content.find((b) => b.type === 'text');
-  if (!bloque) throw new Error('Claude no devolvió respuesta');
-  const out = JSON.parse(bloque.text);
+  const out = await pedirJson({ system: instrucciones(), contenido: `${contexto}\n\nPedido de quien coordina:\n${texto}`, esquema: ESQUEMA });
   const idsValidos = new Set(personas.map((p) => String(p.id)));
   out.indicaciones = (out.indicaciones || []).map((i) => {
     const ind = { ...i, texto, activa: true };
@@ -258,4 +263,4 @@ ${resumenArmado(revision)}`;
   return out;
 }
 
-module.exports = { TIPOS, validarIndicacion, describir, crearFiltro, interpretar, resumenArmado };
+module.exports = { TIPOS, validarIndicacion, describir, crearFiltro, interpretar, resumenArmado, pedirJson };

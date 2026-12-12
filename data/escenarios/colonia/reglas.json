@@ -1,7 +1,7 @@
 {
   "apertura": "09:00",
-  "cierre": "15:00",
-  "llegadaAnticipadaMin": 15,
+  "cierre": "14:00",
+  "llegadaAnticipadaMin": 20,
   "turnosSimples": false,
   "corrimientoTurnoMin": 60,
   "salidasCadaMin": 30,

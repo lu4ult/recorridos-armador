@@ -55,9 +55,9 @@ const CONFIG = {
   // SALIDA_VEHICULO_MIN / SALIDA_VEHICULO_MAX / FIN_VEHICULO_MAX y CATEGORIAS
   // dependen del escenario (2027, colonia...): ver escenarios.js y aplicarEscenario().
 
-  // Un vehículo puede empezar su siguiente recorrido hasta X min antes de que
-  // termine el anterior (en la práctica duran menos por los ausentes).
-  SOLAPE_TOLERADO_MIN: 15,
+  // Cuántos minutos antes de que termine un recorrido puede arrancar el siguiente del mismo
+  // vehículo. 0 = recién cuando volvió al CET (un vehículo no puede estar en dos lados a la vez).
+  SOLAPE_TOLERADO_MIN: 0,
 
   // Regla "empezar y terminar con todos los vehículos" (reglas.todosEnPuntas): el primer ingreso del día
   // sale con todos los vehículos a la misma hora (ninguno sale antes), y el último egreso también
@@ -71,13 +71,13 @@ const CONFIG = {
   // Flota fija. conDependencia / sinDependencia = lugares de cada tipo.
   VEHICULOS: [
     { nombre: 'Minibus 15+1', conDependencia: 2, sinDependencia: 12 },
-    { nombre: 'Furgon', conDependencia: 4, sinDependencia: 3 },
+    { nombre: 'Furgon', conDependencia: 3, sinDependencia: 3 },
     { nombre: 'Minibus 9+1', conDependencia: 1, sinDependencia: 9, esHabilitacionInterjurisdiccional: true },
   ],
 
   // Pesos de la función de costo (menor = mejor).
   PESOS: {
-    noAtendido: 100000, // persona sin recorrido: se evita a toda costa
+    noAtendido: 100000, // persona sin recorrido (por sentido): se evita a toda costa
 
     minutoVehiculo: 0.25, // cada minuto de vehículo ocupado
     porRuta: 80, // costo fijo por recorrido
@@ -94,6 +94,9 @@ const CONFIG = {
     balanceChofer: 0.5, // por minuto del vehículo más cargado
     espera: 0.5, // por minuto que un ingreso de la primera tanda espera para no llegar antes
     vehiculoSinPunta: 20000, // vehículo que no hace el primer ingreso / último egreso (con la regla activa)
+    indicacionFlexible: 30000, // recorrido que rompe una indicación flexible (solo conviene para no dejar a alguien afuera)
+    jornadaFuera: 15000, // persona con la jornada más corta o más larga que lo que piden las reglas (para no dejarla afuera)
+    jornadaFueraMin: 100, // y por cada minuto que se sale
   },
 
   // Generación de candidatos
@@ -104,6 +107,7 @@ const CONFIG = {
   },
 
   LIMITE_SEGUNDOS_SOLVER: 240,
+  VUELTAS_RESCATE: 3, // rearmados con jornada flexible para quienes van quedando afuera
   GAP_RELATIVO: 0.01,
   // Opciones extra de HiGHS (ver documentación de HiGHS)
   OPCIONES_HIGHS: { mip_heuristic_effort: 0.3 },
@@ -197,7 +201,7 @@ function claveCategoria(jornada, turno) {
  * Personas crudas de la API -> personas del solver.
  * Devuelve también descartadas / dependenciaDudosa / preferencias contradictorias.
  */
-function construirModelo(crudas, preferenciasPorPersona = {}, interjurisdiccionalPorPersona = {}, direccionesElegidas = {}) {
+function construirModelo(crudas, preferenciasPorPersona = {}, interjurisdiccionalPorPersona = {}, direccionesElegidas = {}, flexibles = null) {
   const personas = [];
   const descartadas = [];
   const dependenciaDudosa = [];
@@ -278,6 +282,10 @@ function construirModelo(crudas, preferenciasPorPersona = {}, interjurisdicciona
     if (cargadas.length) preferenciasAplicadas.push(`${nombre}: ${cargadas.join('; ')}`);
 
     const reglas = CONFIG.CATEGORIAS[cat];
+    // Jornada flexible (acortar/alargar más allá de las reglas) solo para las personas en `flexibles`
+    // (el rescate de quienes quedaron sin recorrido); el resto, estricta.
+    const flexible = !!(flexibles && flexibles.has(String(p.id)));
+    const e = reglas.estadia;
     personas.push({
       idx: personas.length,
       personaId: p.id,
@@ -289,9 +297,10 @@ function construirModelo(crudas, preferenciasPorPersona = {}, interjurisdicciona
       direccionOUT,
       esInterjIN: esInterjDireccion(p, interjurisdiccionalPorPersona, idxIN),
       esInterjOUT: esInterjDireccion(p, interjurisdiccionalPorPersona, idxOUT),
-      llegada: reglas.llegada,
-      salida: reglas.salida,
-      estadia: reglas.estadia,
+      llegada: flexible ? reglas.llegada : (reglas.llegadaRegla || reglas.llegada),
+      salida: flexible ? reglas.salida : (reglas.salidaRegla || reglas.salida),
+      estadia: flexible || e.minRegla == null ? e : { ...e, min: e.minRegla, max: e.maxRegla },
+      jornadaFlexible: flexible,
       ventanaIngreso, // hora de RECOGIDA en su casa
       ventanaEgreso, // hora de salida del CET
       ventanaLlegada, // hora de llegada (bajada) en la dirección de egreso
@@ -532,7 +541,7 @@ function evaluarRuta(ctx, ids, dir) {
   const ev = {
     orden,
     D,
-    ocupacion: Math.ceil(D / 15) * 15, // lo que ocupa al vehículo en la grilla de 15 min
+    ocupacion: D, // lo que ocupa al vehículo: hasta que vuelve al CET (D ya está redondeada a REDONDEO_DURACION_MIN)
     recogida,
     viajeIn,
     viajeOut,
@@ -716,7 +725,7 @@ function costoRuta(ctx, dir, ev, s) {
 /** La misma ruta, saliendo a horario pero esperando w minutos antes de la primera parada */
 function conEspera(ev, w) {
   const D = ev.D + w;
-  return { ...ev, D, ocupacion: Math.ceil(D / 15) * 15, recogida: ev.recogida.map((r) => r + w), espera: (ev.espera || 0) + w };
+  return { ...ev, D, ocupacion: D, recogida: ev.recogida.map((r) => r + w), espera: (ev.espera || 0) + w };
 }
 
 /** Expande candidatos a opciones factibles y poda las peores por persona */
@@ -743,15 +752,24 @@ function construirOpciones(ctx, dir, candidatos) {
       }
     }
     if (!vehs.length || !opts.length) continue;
-    const permitido = CONFIG.FILTRO_INDICACIONES;
-    if (permitido) {
-      // indicaciones guardadas: se queda con las horas/vehículos que las cumplen
+    const evaluar = CONFIG.FILTRO_INDICACIONES;
+    if (evaluar) {
+      // indicaciones guardadas: las obligatorias sacan horas/vehículos; las flexibles les ponen un costo
+      // alto (rompen: textos de las indicaciones que no cumple cada vehículo)
       const personaIds = ids.map((i) => String(personas[i].personaId));
       opts = opts.map((o) => {
         const horaCet = dir === 'IN' ? o.s + (o.ev || ev).D : o.s;
-        const vis = vehs.filter(({ v }) => permitido({ dir, personaIds, inicio: o.s, horaCet, vehiculo: v.nombre })).map(({ vi }) => vi);
+        const vis = [];
+        const rompen = new Map();
+        for (const { v, vi } of vehs) {
+          const r = evaluar({ dir, personaIds, inicio: o.s, horaCet, vehiculo: v.nombre });
+          if (r.prohibido) continue;
+          vis.push(vi);
+          if (r.incumple.length) rompen.set(vi, r.incumple);
+        }
         if (!vis.length) return null;
-        return vis.length === vehs.length ? o : { ...o, vis: new Set(vis) };
+        const out = vis.length === vehs.length ? o : { ...o, vis: new Set(vis) };
+        return rompen.size ? { ...out, rompen } : out;
       }).filter(Boolean);
       if (!opts.length) continue;
     }
@@ -800,8 +818,8 @@ function expr(terms) {
 }
 
 /**
- * Horas de la grilla de salidas que ocupa un recorrido en su vehículo: desde que sale hasta
- * SOLAPE_TOLERADO_MIN antes de que termine (el siguiente puede arrancar un poco antes). Dos recorridos
+ * Horas de la grilla de salidas que ocupa un recorrido en su vehículo: desde que sale hasta que vuelve
+ * al CET (menos SOLAPE_TOLERADO_MIN, que hoy es 0). Dos recorridos
  * del mismo vehículo se pisan si y solo si comparten alguna de estas horas.
  */
 function franjasOcupadas(s, ocupacion) {
@@ -868,6 +886,7 @@ function resolverSentidos(highs, partes, { ocupado = new Set(), cargaFija = [], 
             const e = dir === 'IN' ? otra - (o.s + ev.D) : o.s - otra;
             if (e < min - 1e-9 || e > max + 1e-9) { ok = false; break; }
             if (objetivo != null) costo += W.desvioEstadia * Math.abs(e - objetivo);
+            costo += costoJornadaFuera(p, e);
           } else if (dir === 'IN') {
             // tiene que quedar alguna salida del CET con estadía válida
             const a = o.s + ev.D;
@@ -882,7 +901,9 @@ function resolverSentidos(highs, partes, { ocupado = new Set(), cargaFija = [], 
           if (o.vis && !o.vis.has(vi)) continue; // lo impide una indicación
           if (franjas.some((t) => ocupado.has(`${vi}|${t}`))) continue;
           const k = ys.length;
-          ys.push({ dir, vi, s: o.s, costo, costoBase: o.costo, ocupacion: ev.ocupacion, ev, ids: cl.ids });
+          const rompe = (o.rompen && o.rompen.get(vi)) || null;
+          const extra = rompe ? W.indicacionFlexible * rompe.length : 0;
+          ys.push({ dir, vi, s: o.s, costo: costo + extra, costoBase: o.costo + extra, ocupacion: ev.ocupacion, ev, ids: cl.ids, rompe });
           for (const id of cl.ids) {
             if (!yPorPersona[dir].has(id)) yPorPersona[dir].set(id, []);
             yPorPersona[dir].get(id).push(k);
@@ -971,6 +992,43 @@ function resolverSentidos(highs, partes, { ocupado = new Set(), cargaFija = [], 
   return out;
 }
 
+/** Costo de que la jornada (estadía e) se salga de lo que piden las reglas (0 si está dentro) */
+function costoJornadaFuera(p, e) {
+  const { minRegla, maxRegla } = p.estadia;
+  const fuera = minRegla != null && e < minRegla - 1e-9 ? minRegla - e : maxRegla != null && e > maxRegla + 1e-9 ? e - maxRegla : 0;
+  return fuera ? CONFIG.PESOS.jornadaFuera + CONFIG.PESOS.jornadaFueraMin * fuera : 0;
+}
+
+/** Jornadas fuera de las reglas en un armado ya hecho -> advertencias JORNADA_FUERA */
+function jornadasFuera(rutasFinales) {
+  const llega = new Map();
+  const sale = new Map();
+  const quien = new Map();
+  for (const r of rutasFinales) {
+    for (const p of r.paradas) {
+      quien.set(p.personaId, p);
+      if (r.tipo === 'INGRESO') llega.set(p.personaId, r.horaInicioMin + r.duracionMin);
+      else sale.set(p.personaId, r.horaInicioMin);
+    }
+  }
+  const hm = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${Math.round(m % 60)} min` : ''}`;
+  const out = [];
+  for (const [id, p] of quien) {
+    if (!llega.has(id) || !sale.has(id)) continue;
+    const e = sale.get(id) - llega.get(id);
+    const { minRegla, maxRegla, objetivo } = p.estadia;
+    if (minRegla == null) continue;
+    if (e < minRegla - 1e-9 || e > maxRegla + 1e-9) {
+      out.push({
+        tipo: 'JORNADA_FUERA',
+        personas: [p.nombre],
+        detalle: `Jornada de ${hm(e)} (llega ${minAHhmm(llega.get(id))}, sale ${minAHhmm(sale.get(id))}) en vez de ${hm(objetivo)}: ${e < minRegla ? 'se acortó' : 'se alargó'} más de lo que permiten las reglas para que no quede sin recorrido.`,
+      });
+    }
+  }
+  return out;
+}
+
 /**
  * Personas para rehacer un sentido: la ventana de llegada (IN) o de salida (OUT) se achica a lo que
  * deja una estadía válida con la hora ya fijada en el otro. Quien no tiene hora en el otro (quedó afuera
@@ -1013,7 +1071,7 @@ function rangoDeHoras(dir, clusters) {
  *  2) se fija un sentido y se rehace el otro con rutas candidatas nuevas, exigiendo la estadía y
  *     cobrando cada minuto que se aparta de la jornada. Se prueba fijando cada sentido y se queda el mejor.
  */
-async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegundos, gap, log = () => { } }) {
+async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegundos, gap, log = () => { }, ingresosFijos = null }) {
   const { personas } = ctxIN;
   const ctxDe = { IN: ctxIN, OUT: ctxOUT };
   const W = CONFIG.PESOS;
@@ -1025,11 +1083,6 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
   const hora = (y) => (y.dir === 'IN' ? y.s + y.ev.D : y.s); // llegada al CET / salida del CET
   const rangos = { IN: rangoDeHoras('IN', opcionesIN), OUT: rangoDeHoras('OUT', opcionesOUT) };
 
-  const base = resolverSentidos(highs, [
-    { dir: 'IN', personas, clusters: opcionesIN },
-    { dir: 'OUT', personas, clusters: opcionesOUT },
-  ], { limiteSegundos: tiempoBase, gap, conPunta: false }); // la regla de las puntas va en los pasos siguientes (acá lo vuelve muy lento)
-  log(`armado conjunto (sin emparejar jornadas): ${base.IN.noAtendidos.length} sin ingreso, ${base.OUT.noAtendidos.length} sin egreso (${base.estado})`);
 
   // Costo comparable de una solución: personas sin recorrido, rutas y desvío real de la jornada
   const evaluar = (sol) => {
@@ -1046,12 +1099,14 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
     const sentidosFaltantes = sol.IN.noAtendidos.length + sol.OUT.noAtendidos.length;
     const rutas = [...sol.IN.elegidas, ...sol.OUT.elegidas].reduce((a, y) => a + y.costoBase, 0);
     const sinPunta = vehiculosSinPunta([...sol.IN.elegidas, ...sol.OUT.elegidas]).length;
-    return { sinRecorrido, desvio, total: sentidosFaltantes * W.noAtendido / 2 + rutas + W.desvioEstadia * desvio + W.vehiculoSinPunta * sinPunta };
+    let fuera = 0;
+    for (const p of personas) if (llega.has(p.idx) && sale.has(p.idx)) fuera += costoJornadaFuera(p, sale.get(p.idx) - llega.get(p.idx));
+    return { sinRecorrido, desvio, total: sinRecorrido * 1e8 + sentidosFaltantes * W.noAtendido / 2 + rutas + W.desvioEstadia * desvio + W.vehiculoSinPunta * sinPunta + fuera };
   };
 
   // Fija el sentido `fijo` de `sol` y rehace el otro con rutas candidatas nuevas. Quien quedó afuera en
   // el sentido fijo se arma igual en el otro (sin pareja), salvo con excluirSinPareja (cierre final).
-  const rehacerOtro = (sol, fijo, { excluirSinPareja = false } = {}) => {
+  const rehacerOtro = (sol, fijo, { excluirSinPareja = false, limite = porPaso } = {}) => {
     const rehacer = fijo === 'IN' ? 'OUT' : 'IN';
     const f = sol[fijo];
     const pareja = new Map();
@@ -1066,9 +1121,38 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
     const ctx2 = { ...ctxDe[rehacer], personas: personas2, cache: new Map() };
     const clusters2 = construirOpciones(ctx2, rehacer, generarCandidatos(ctx2, rehacer));
     const excluir = excluirSinPareja ? new Set(f.noAtendidos) : new Set();
-    const r = resolverSentidos(highs, [{ dir: rehacer, personas: personas2, clusters: clusters2, pareja, excluir }], { ocupado, cargaFija, limiteSegundos: porPaso, gap });
+    let r;
+    try {
+      r = resolverSentidos(highs, [{ dir: rehacer, personas: personas2, clusters: clusters2, pareja, excluir }], { ocupado, cargaFija, limiteSegundos: limite, gap });
+    } catch (err) {
+      log(`  (un paso no encontró solución a tiempo y se saltea: ${err.message})`);
+      return null;
+    }
     return { [fijo]: f, [rehacer]: r[rehacer] };
   };
+
+  // Solo egresos: los ingresos vienen armados (de CIMBRAPP, acomodados a mano) y no se tocan. Se arman
+  // los egresos para que a cada uno le cierre la jornada con SU ingreso. Quien no tiene ingreso, no
+  // lleva egreso.
+  if (ingresosFijos) {
+    const conIN = new Set(ingresosFijos.flatMap((y) => y.ids));
+    const fijo = { elegidas: ingresosFijos, noAtendidos: personas.filter((p) => !conIN.has(p.idx)).map((p) => p.idx) };
+    const r = rehacerOtro({ IN: fijo }, 'IN', { excluirSinPareja: true, limite: limiteSegundos });
+    if (!r) throw new Error('El solver no encontró egresos a tiempo. Probá de nuevo o subí LIMITE_SEGUNDOS_SOLVER en CONFIG.');
+    const sinIN = new Set(fijo.noAtendidos);
+    log(`egresos sobre los ingresos de CIMBRAPP: ${r.OUT.noAtendidos.filter((i) => !sinIN.has(i)).length} sin egreso, ${sinIN.size} sin ingreso`);
+    return {
+      elegidas: [...ingresosFijos, ...r.OUT.elegidas],
+      noAtendidos: { IN: [...sinIN], OUT: r.OUT.noAtendidos.filter((i) => !sinIN.has(i)) },
+      stats: { estado: r.OUT.estado || 'egresos', objetivo: 0, segundos: (Date.now() - t0) / 1000 },
+    };
+  }
+
+  const base = resolverSentidos(highs, [
+    { dir: 'IN', personas, clusters: opcionesIN },
+    { dir: 'OUT', personas, clusters: opcionesOUT },
+  ], { limiteSegundos: tiempoBase, gap, conPunta: false }); // la regla de las puntas va en los pasos siguientes (acá lo vuelve muy lento)
+  log(`armado conjunto (sin emparejar jornadas): ${base.IN.noAtendidos.length} sin ingreso, ${base.OUT.noAtendidos.length} sin egreso (${base.estado})`);
 
   // Se parte de fijar cada sentido de la solución base y se alterna (fijo uno, rehago el otro).
   // No se corta en la primera vuelta que no mejora: el sentido que viene de la base no tiene la regla
@@ -1076,11 +1160,14 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
   let mejor = null;
   for (const primero of ['IN', 'OUT']) {
     let sol = rehacerOtro(base, primero);
+    if (!sol) continue;
     let ev = evaluar(sol);
     let actual = sol;
     let fijo = primero === 'IN' ? 'OUT' : 'IN';
     for (let vuelta = 0; vuelta < 4 && (Date.now() - t0) / 1000 < limiteSegundos; vuelta++) {
-      actual = rehacerOtro(actual, fijo);
+      const sig = rehacerOtro(actual, fijo);
+      if (!sig) break;
+      actual = sig;
       const evOtra = evaluar(actual);
       if (evOtra.total < ev.total - 1e-6) { sol = actual; ev = evOtra; }
       fijo = fijo === 'IN' ? 'OUT' : 'IN';
@@ -1088,6 +1175,7 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
     log(`armado partiendo del ${primero === 'IN' ? 'ingreso' : 'egreso'}: ${ev.sinRecorrido} sin recorrido, ${ev.desvio.toFixed(0)} min de jornada apartados en total, costo ${ev.total.toFixed(0)}`);
     if (!mejor || ev.total < mejor.total) mejor = { ...sol, total: ev.total };
   }
+  if (!mejor) throw new Error('El solver no encontró ningún armado a tiempo. Probá de nuevo o subí LIMITE_SEGUNDOS_SOLVER en CONFIG.');
   mejor.estado = base.estado;
 
   // Quien tiene recorrido en un solo sentido no puede quedar así: se rehace ese sentido sin esa persona
@@ -1099,7 +1187,9 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
       const faltaEnOtro = new Set(mejor[otro].noAtendidos);
       if (mejor[dir].elegidas.some((y) => y.ids.some((id) => faltaEnOtro.has(id)))) {
         const estado = mejor.estado;
-        mejor = { ...rehacerOtro(mejor, otro, { excluirSinPareja: true }), total: mejor.total, estado };
+        const nuevo = rehacerOtro(mejor, otro, { excluirSinPareja: true });
+        if (!nuevo) continue;
+        mejor = { ...nuevo, total: mejor.total, estado };
         cambio = true;
       }
     }
@@ -1188,9 +1278,27 @@ function exportarParaApi(rutas, { nombrePropuesta = CONFIG.NOMBRE_PROPUESTA, ten
 // 8) API
 // =======================================================================
 
+/**
+ * fetch con reintentos ante cortes de red ("fetch failed", timeouts): a veces la conexión con CIMBRAPP
+ * se cae un momento. Un error HTTP (404, 500...) no se reintenta: es una respuesta.
+ */
+async function fetchReintentando(url, opciones = {}, { intentos = 4, esperasSeg = [2, 5, 10] } = {}) {
+  let ultimo;
+  for (let i = 0; i < intentos; i++) {
+    try {
+      return await fetch(url, { ...opciones, signal: AbortSignal.timeout(opciones.timeoutMs || 30000) });
+    } catch (err) {
+      ultimo = err;
+      if (i < intentos - 1) await new Promise((ok) => setTimeout(ok, 1000 * esperasSeg[Math.min(i, esperasSeg.length - 1)]));
+    }
+  }
+  const causa = ultimo && ultimo.cause && (ultimo.cause.code || ultimo.cause.message);
+  throw new Error(`sin conexión con CIMBRAPP después de ${intentos} intentos (${ultimo.message}${causa ? `: ${causa}` : ''})`);
+}
+
 async function obtenerPersonas(baseUrl = CONFIG.API_BASE_URL) {
   const url = `${baseUrl.replace(/\/$/, '')}/api/concurrents`;
-  const res = await fetch(url);
+  const res = await fetchReintentando(url);
   if (!res.ok) {
     const texto = await res.text().catch(() => '');
     throw new Error(`GET ${url} -> ${res.status} ${res.statusText}\n${texto}`);
@@ -1201,10 +1309,64 @@ async function obtenerPersonas(baseUrl = CONFIG.API_BASE_URL) {
   throw new Error(`La respuesta de ${url} no tiene la forma esperada (array plano o { data: [...] }).`);
 }
 
+const idPropuesta = (nombre) => crypto.createHash('md5').update(`recorrido${nombre}`).digest('hex');
+
+/** Lee de CIMBRAPP la propuesta tal como está ahora (con los cambios hechos allá). null si no existe. */
+async function obtenerPropuesta(nombre = CONFIG.NOMBRE_PROPUESTA, baseUrl = CONFIG.API_BASE_URL) {
+  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${idPropuesta(nombre)}`;
+  const res = await fetchReintentando(url);
+  if (res.status === 404) return null;
+  const texto = await res.text().catch(() => '');
+  if (!res.ok) throw new Error(`GET ${url} -> ${res.status} ${res.statusText}`);
+  const body = JSON.parse(texto);
+  const datos = body && body.data && body.data.recorridos ? body.data : body;
+  if (!datos || typeof datos.recorridos !== 'object') return null;
+  return datos;
+}
+
+/** Chofer o auxiliar cargados en un horario (null si está vacío) */
+const choferCargado = (ch) => (ch && ((ch.chofer && ch.chofer !== '-') || (ch.auxiliar && ch.auxiliar !== '-')) ? ch : null);
+
+/**
+ * Lo que se carga a mano en CIMBRAPP y el armado no maneja: chofer y auxiliar de cada vehículo y horario,
+ * y si la propuesta está marcada como la actual. Se copia de `remoto` (la propuesta como está allá) al
+ * payload nuevo, para que subir no lo borre. Modifica y devuelve `payload`.
+ */
+function conservarDeRemoto(payload, remoto) {
+  if (!remoto) return payload;
+  for (const [v, porHora] of Object.entries(remoto.choferes || {})) {
+    for (const [hh, ch] of Object.entries(porHora || {})) {
+      const n = payload.choferes[v] && payload.choferes[v][hh];
+      if (n && choferCargado(ch)) Object.assign(n, { chofer: ch.chofer, auxiliar: ch.auxiliar });
+    }
+  }
+  if (remoto.info) payload.info = { ...remoto.info, ...payload.info, actual: remoto.info.actual ?? payload.info.actual };
+  if (remoto.actual != null) payload.actual = remoto.actual;
+  return payload;
+}
+
+/**
+ * Sube la propuesta conservando lo cargado a mano en CIMBRAPP (chofer, auxiliar, "actual"). Si no puede
+ * leer la propuesta de allá, NO sube (para no borrar esos datos). Devuelve { respuesta, conservados }.
+ */
+async function subirConservando(payload, baseUrl = CONFIG.API_BASE_URL) {
+  let remoto;
+  try {
+    remoto = await obtenerPropuesta(payload.info.name, baseUrl);
+  } catch (err) {
+    throw new Error(`No pude leer la propuesta de CIMBRAPP para conservar choferes y auxiliares (${err.message}). No se subió nada: probá de nuevo con "Subir a CIMBRAPP".`);
+  }
+  conservarDeRemoto(payload, remoto);
+  const conservados = Object.values(payload.choferes || {}).reduce((a, x) => a + Object.values(x).filter((c) => choferCargado(c)).length, 0);
+  const respuesta = await subirPropuesta(payload, baseUrl);
+  return { respuesta, conservados };
+}
+
 async function subirPropuesta(payload, baseUrl = CONFIG.API_BASE_URL) {
-  const id = crypto.createHash('md5').update(`recorrido${payload.info.name}`).digest('hex');
+  const id = idPropuesta(payload.info.name);
   const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${id}`;
-  const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  // PUT reemplaza la propuesta entera: repetirlo después de un corte no duplica nada
+  const res = await fetchReintentando(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeoutMs: 60000 });
   const texto = await res.text().catch(() => '');
   if (!res.ok) throw new Error(`PUT ${url} -> ${res.status} ${res.statusText}\n${texto}`);
   try { return JSON.parse(texto); } catch { return { raw: texto }; }
@@ -1214,50 +1376,103 @@ async function subirPropuesta(payload, baseUrl = CONFIG.API_BASE_URL) {
 // 9) RESOLVER
 // =======================================================================
 
-async function resolver(personasCrudas, { preferenciasPorPersona = {}, interjurisdiccionalPorPersona = {}, direccionesElegidas = {}, indicaciones = {}, limiteSegundos = CONFIG.LIMITE_SEGUNDOS_SOLVER, log = () => { } } = {}) {
+/**
+ * Arma los recorridos. Primero con las jornadas como piden las reglas; si alguien queda sin recorrido,
+ * se arma de nuevo dejando que SOLO a esas personas se les acorte o alargue la jornada (hasta
+ * JORNADA_FLEX_MIN, con aviso), y se queda con el armado que cubre a más gente.
+ */
+async function resolver(personasCrudas, opciones = {}) {
+  const log = opciones.log || (() => { });
+  const cubre = (r) => r.debug.totalPersonasProcesadas - r.sinRecorridoIds.length;
+  let mejor = await resolverUnaVez(personasCrudas, opciones, null);
+  // Rescate: a quienes quedaron afuera se les deja acortar o alargar la jornada. Si al rearmar queda
+  // afuera OTRA gente, se la suma a las flexibles y se vuelve a probar (la flexibilidad se acumula:
+  // antes se le daba solo a los del primer intento y el problema se corría de persona en persona).
+  const flexibles = new Set();
+  let ultimo = mejor;
+  for (let vuelta = 1; vuelta <= CONFIG.VUELTAS_RESCATE && ultimo.sinRecorridoIds.length; vuelta++) {
+    const antes = flexibles.size;
+    ultimo.sinRecorridoIds.forEach((id) => flexibles.add(id));
+    if (flexibles.size === antes) break; // quedan afuera los mismos de antes: rearmar no cambia nada
+    log(`rescate ${vuelta}: ${ultimo.sinRecorridoIds.length} sin recorrido; se arma de nuevo con jornada flexible para ${flexibles.size} personas`);
+    try {
+      ultimo = await resolverUnaVez(personasCrudas, opciones, new Set(flexibles));
+    } catch (err) {
+      log(`rescate ${vuelta}: no se pudo (${err.message})`);
+      break;
+    }
+    log(`rescate ${vuelta}: cubre ${cubre(ultimo)} (el mejor hasta ahora, ${cubre(mejor)})`);
+    if (cubre(ultimo) > cubre(mejor)) mejor = ultimo;
+  }
+  return mejor;
+}
+
+async function resolverUnaVez(personasCrudas, { preferenciasPorPersona = {}, interjurisdiccionalPorPersona = {}, direccionesElegidas = {}, indicaciones = {}, limiteSegundos = CONFIG.LIMITE_SEGUNDOS_SOLVER, log = () => { }, ingresosFijos: recorridosRemotos = null } = {}, flexibles = null) {
   if (!CONFIG.CATEGORIAS) throw new Error('Falta elegir el escenario: llamá a aplicarEscenario() antes de resolver().');
   CONFIG.FILTRO_INDICACIONES = crearFiltro(indicaciones);
-  const modelo = construirModelo(personasCrudas, preferenciasPorPersona, interjurisdiccionalPorPersona, direccionesElegidas);
+  const modelo = construirModelo(personasCrudas, preferenciasPorPersona, interjurisdiccionalPorPersona, direccionesElegidas, flexibles);
   const { personas, descartadas, dependenciaDudosa, preferenciasAplicadas } = modelo;
   const advertencias = [...modelo.advertencias];
   const ctxIN = await crearContexto(personas, 'IN', log);
   const ctxOUT = await crearContexto(personas, 'OUT', log);
   const ctxDe = (dir) => (dir === 'IN' ? ctxIN : ctxOUT);
 
+  // Solo egresos: ingresos de CIMBRAPP -> recorridos fijos del modelo
+  let ingresosFijos = null;
+  if (recorridosRemotos) {
+    ingresosFijos = [];
+    const idxPorId = new Map(personas.map((p) => [String(p.personaId), p.idx]));
+    const fuera = new Set();
+    for (const [nombreV, porHora] of Object.entries(recorridosRemotos)) {
+      const vi = CONFIG.VEHICULOS.findIndex((v) => v.nombre === nombreV);
+      if (vi < 0) throw new Error(`La propuesta de CIMBRAPP usa un vehículo que no existe: ${nombreV}`);
+      for (const [hh, entradas] of Object.entries(porHora || {})) {
+        const ent = (entradas || []).filter((x) => x.inOrOut === 'entra');
+        if (!ent.length) continue;
+        const ids = [];
+        for (const x of ent) {
+          const i = idxPorId.get(String(x.userID));
+          if (i === undefined) fuera.add(x.text || x.userID); else if (!ids.includes(i)) ids.push(i);
+        }
+        if (!ids.length) continue;
+        const ev = evaluarRuta(ctxIN, ids, 'IN');
+        // la llegada real es la de CIMBRAPP (el orden o la duración pueden haberse cambiado a mano allá)
+        const dur = Number(ent[0].duracion) > 0 ? Number(ent[0].duracion) : ev.D;
+        ingresosFijos.push({ dir: 'IN', vi, s: hhmmAMin(hh), ev: { ...ev, D: dur }, evFinal: ev, ocupacion: dur, ids, costo: 0, costoBase: 0 });
+      }
+    }
+    if (fuera.size) {
+      advertencias.push({
+        tipo: 'INGRESO_SIN_DATOS',
+        personas: [...fuera],
+        detalle: 'Tiene ingreso en CIMBRAPP pero no se le puede armar el egreso (no cuenta en este recorrido, está descartada o le faltan datos). Su ingreso se sube tal cual.',
+      });
+    }
+  }
+
   const t0 = Date.now();
-  const candIN = generarCandidatos(ctxIN, 'IN');
+  const candIN = ingresosFijos ? [] : generarCandidatos(ctxIN, 'IN');
   const candOUT = generarCandidatos(ctxOUT, 'OUT');
   log(`candidatos: ingreso ${candIN.length}, egreso ${candOUT.length}`);
   const opcIN = construirOpciones(ctxIN, 'IN', candIN);
   const opcOUT = construirOpciones(ctxOUT, 'OUT', candOUT);
   log(`rutas factibles tras poda: ingreso ${opcIN.length}, egreso ${opcOUT.length} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 
-  const sol = await resolverMILP(ctxIN, ctxOUT, opcIN, opcOUT, { limiteSegundos, gap: CONFIG.GAP_RELATIVO, log });
+  const sol = await resolverMILP(ctxIN, ctxOUT, opcIN, opcOUT, { limiteSegundos, gap: CONFIG.GAP_RELATIVO, log, ingresosFijos });
 
-  const rutasFinales = sol.elegidas.map((y) => {
-    const ev = y.ev;
-    const tipo = y.dir === 'IN' ? 'INGRESO' : 'EGRESO';
-    // INGRESO: orden de recogida (de lejos a cerca). EGRESO: orden de bajada (de cerca a lejos)
-    const orden = y.dir === 'IN' ? [...ev.orden].reverse() : ev.orden;
-    const viajes = y.dir === 'IN' ? ev.viajeIn : ev.viajeOut;
-    const viajePorId = new Map(ev.orden.map((id, i) => [id, viajes[i]]));
-    return {
-      tipo,
-      vehiculo: CONFIG.VEHICULOS[y.vi].nombre,
-      horaInicioMin: y.s,
-      duracionMin: Math.round(ev.D),
-      esperaMin: ev.espera || 0, // minutos que espera antes de la primera parada (primera tanda)
-      duracionViajeMin: Math.round(y.dir === 'IN' ? ev.viajeMaxIn : ev.viajeMaxOut),
-      llegadaCetMin: y.dir === 'IN' ? Math.round(y.s + ev.D) : undefined,
-      paradas: orden.map((id, k) => {
-        const p = personas[id];
-        // dirección e interjurisdiccional de ESTE sentido (ingreso o egreso)
-        const direccion = y.dir === 'IN' ? p.direccionIN : p.direccionOUT;
-        const esInterjurisdiccional = y.dir === 'IN' ? p.esInterjIN : p.esInterjOUT;
-        return { ...p, direccion, esInterjurisdiccional, ordenParada: k, viajeMin: Math.round(viajePorId.get(id)) };
-      }),
-    };
-  }).sort((a, b) => a.horaInicioMin - b.horaInicioMin);
+  const rutasFinales = sol.elegidas.map((y) => rutaFinal(personas, y.dir, y.vi, y.s, y.evFinal || y.ev)).sort((a, b) => a.horaInicioMin - b.horaInicioMin);
+
+  advertencias.push(...jornadasFuera(rutasFinales));
+
+  // indicaciones flexibles que se rompieron (para no dejar a alguien afuera)
+  for (const y of sol.elegidas) {
+    if (!y.rompe) continue;
+    advertencias.push({
+      tipo: 'INDICACION_FLEXIBLE_ROTA',
+      personas: [],
+      detalle: `El ${y.dir === 'IN' ? 'ingreso' : 'egreso'} de las ${minAHhmm(y.s)} en ${CONFIG.VEHICULOS[y.vi].nombre} no cumple: ${y.rompe.map((t) => `«${t}»`).join(', ')}. Se armó así porque si no quedaba alguien sin recorrido.`,
+    });
+  }
 
   for (const { dir, vehiculo, hora } of vehiculosSinPunta(sol.elegidas)) {
     advertencias.push({
@@ -1278,14 +1493,61 @@ async function resolver(personasCrudas, { preferenciasPorPersona = {}, interjuri
       advertencias.push({
         tipo: 'SIN_LUGAR',
         personas: [p.nombre],
-        detalle: `Sin recorrido de ${dir === 'IN' ? 'ingreso' : 'egreso'}. ` + (posible
-          ? 'Hay horarios posibles para esta persona sola, pero la flota no alcanza (lugares/horarios) con todas las restricciones' + (CONFIG.FILTRO_INDICACIONES ? ', o lo impide alguna indicación guardada.' : '.')
+        detalle: ingresosFijos && dir === 'IN' ? 'No tiene ingreso en la propuesta de CIMBRAPP, así que tampoco se le armó egreso (modo solo egresos).' : `Sin recorrido de ${dir === 'IN' ? 'ingreso' : 'egreso'}. ` + (posible
+          ? 'Hay horarios posibles para esta persona sola, pero la flota no alcanza (lugares/horarios) con todas las restricciones' + (CONFIG.FILTRO_INDICACIONES ? ', o lo impide alguna indicación obligatoria.' : '.')
           : 'Sus preferencias horarias no dejan ningún horario posible dentro de las reglas del CET.'),
       });
     }
   }
 
-  // Chequeo legible: horario real de cada persona que tiene restricciones
+  const chequeoPreferencias = chequearPreferencias(rutasFinales);
+  const paraRevision = exportarParaRevision(rutasFinales, { descartadas, dependenciaDudosa, advertencias, preferenciasAplicadas, chequeoPreferencias });
+  // solo egresos: quien no tiene ingreso en CIMBRAPP quedó así a propósito (no cuenta para el rescate)
+  const sinRecorridoIds = [...new Set(ingresosFijos ? sol.noAtendidos.OUT : [...sol.noAtendidos.IN, ...sol.noAtendidos.OUT])].map((i) => String(personas[i].personaId));
+  return {
+    rutasFinales,
+    paraRevision,
+    personas,
+    sinRecorridoIds,
+    debug: {
+      ...sol.stats,
+      totalPersonasProcesadas: personas.length,
+      totalDescartadas: descartadas.length,
+      totalDependenciaDudosa: dependenciaDudosa.length,
+      totalAdvertencias: advertencias.length,
+      totalRecorridos: rutasFinales.length,
+      candidatosIngreso: candIN.length,
+      candidatosEgreso: candOUT.length,
+    },
+  };
+}
+
+/** Recorrido elegido (sentido, vehículo, hora, evaluación) -> formato de salida (paradas con los datos de cada persona) */
+function rutaFinal(personas, dir, vi, s, ev) {
+  // INGRESO: orden de recogida (de lejos a cerca). EGRESO: orden de bajada (de cerca a lejos)
+  const orden = dir === 'IN' ? [...ev.orden].reverse() : ev.orden;
+  const viajes = dir === 'IN' ? ev.viajeIn : ev.viajeOut;
+  const viajePorId = new Map(ev.orden.map((id, i) => [id, viajes[i]]));
+  return {
+    tipo: dir === 'IN' ? 'INGRESO' : 'EGRESO',
+    vehiculo: CONFIG.VEHICULOS[vi].nombre,
+    horaInicioMin: s,
+    duracionMin: Math.round(ev.D),
+    esperaMin: ev.espera || 0, // minutos que espera antes de la primera parada (primera tanda)
+    duracionViajeMin: Math.round(dir === 'IN' ? ev.viajeMaxIn : ev.viajeMaxOut),
+    llegadaCetMin: dir === 'IN' ? Math.round(s + ev.D) : undefined,
+    paradas: orden.map((id, k) => {
+      const p = personas[id];
+      // dirección e interjurisdiccional de ESTE sentido (ingreso o egreso)
+      const direccion = dir === 'IN' ? p.direccionIN : p.direccionOUT;
+      const esInterjurisdiccional = dir === 'IN' ? p.esInterjIN : p.esInterjOUT;
+      return { ...p, direccion, esInterjurisdiccional, ordenParada: k, viajeMin: Math.round(viajePorId.get(id)) };
+    }),
+  };
+}
+
+/** Chequeo legible: horario real de cada persona que tiene restricciones */
+function chequearPreferencias(rutasFinales) {
   const chequeoPreferencias = [];
   const fuera = (v) => v.min > 0 || v.max < 24 * 60;
   const lim = (v) => [v.min > 0 ? `≥ ${minAHhmm(v.min)}` : '', v.max < 24 * 60 ? `≤ ${minAHhmm(v.max)}` : ''].filter(Boolean).join(' y ');
@@ -1305,23 +1567,7 @@ async function resolver(personasCrudas, { preferenciasPorPersona = {}, interjuri
       }
     }
   }
-
-  const paraRevision = exportarParaRevision(rutasFinales, { descartadas, dependenciaDudosa, advertencias, preferenciasAplicadas, chequeoPreferencias });
-  return {
-    rutasFinales,
-    paraRevision,
-    personas,
-    debug: {
-      ...sol.stats,
-      totalPersonasProcesadas: personas.length,
-      totalDescartadas: descartadas.length,
-      totalDependenciaDudosa: dependenciaDudosa.length,
-      totalAdvertencias: advertencias.length,
-      totalRecorridos: rutasFinales.length,
-      candidatosIngreso: candIN.length,
-      candidatosEgreso: candOUT.length,
-    },
-  };
+  return chequeoPreferencias;
 }
 
 module.exports = {
@@ -1333,6 +1579,10 @@ module.exports = {
   exportarParaApi,
   obtenerPersonas,
   subirPropuesta,
+  obtenerPropuesta,
+  conservarDeRemoto,
+  subirConservando,
+  choferCargado,
   construirModelo,
   // internos, para herramientas de diagnóstico (comparar con un armado real, etc.)
   crearContexto,
@@ -1341,4 +1591,10 @@ module.exports = {
   composicion,
   cabeEnVehiculo,
   requiereInter,
+  // para los ajustes puntuales (ajustes.js)
+  rutaFinal,
+  chequearPreferencias,
+  jornadasFuera,
+  exportarParaRevision,
+  conEspera,
 };
