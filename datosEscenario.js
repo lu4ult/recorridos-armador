@@ -11,12 +11,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ESCENARIOS } = require('./escenarios');
+const { REGLAS_POR_DEFECTO, existeEscenario, listarEscenarios } = require('./escenarios');
+const { leerTenantActivo } = require('./tenants');
 
 const TIPOS = ['preferencias', 'interjurisdiccional', 'direcciones', 'ignorados', 'indicaciones'];
 
 function rutaDato(escenarioId, tipo) {
-  if (!Object.prototype.hasOwnProperty.call(ESCENARIOS, escenarioId)) throw new Error(`Escenario "${escenarioId}" no existe`);
+  if (!existeEscenario(escenarioId)) throw new Error(`El recorrido "${escenarioId}" no tiene configuración`);
   if (!TIPOS.includes(tipo)) throw new Error(`Dato "${tipo}" no existe`);
   return path.join(__dirname, 'data', 'escenarios', String(escenarioId), `${tipo}.json`);
 }
@@ -38,9 +39,9 @@ function guardarDato(escenarioId, tipo, data) {
 }
 
 // Reglas del escenario (horario institucional, jornadas...): las guardadas desde el front
-// pisan las reglasPorDefecto de escenarios.js.
+// pisan las REGLAS_POR_DEFECTO de escenarios.js.
 function leerReglas(escenarioId) {
-  const def = ESCENARIOS[escenarioId].reglasPorDefecto;
+  const def = REGLAS_POR_DEFECTO;
   const ruta = path.join(__dirname, 'data', 'escenarios', String(escenarioId), 'reglas.json');
   let guardadas = {};
   try { guardadas = JSON.parse(fs.readFileSync(ruta, 'utf8')); } catch { /* sin reglas propias todavía */ }
@@ -56,7 +57,7 @@ function leerReglas(escenarioId) {
 }
 
 function guardarReglas(escenarioId, reglas) {
-  if (!Object.prototype.hasOwnProperty.call(ESCENARIOS, escenarioId)) throw new Error(`Escenario "${escenarioId}" no existe`);
+  if (!existeEscenario(escenarioId)) throw new Error(`El recorrido "${escenarioId}" no tiene configuración`);
   const ruta = path.join(__dirname, 'data', 'escenarios', String(escenarioId), 'reglas.json');
   fs.mkdirSync(path.dirname(ruta), { recursive: true });
   fs.writeFileSync(ruta, JSON.stringify(reglas, null, 2));
@@ -65,18 +66,25 @@ function guardarReglas(escenarioId, reglas) {
 // Escenario activo: el que está elegido en el front. node index.js arma ese.
 const ACTIVO_PATH = path.join(__dirname, 'data', 'escenario_activo.json');
 
-function leerEscenarioActivo() {
+// Uno por dispositivo: { porTenant: { crianza: id, losmirasoles: id } } (el formato viejo { id } era de crianza)
+function leerActivos() {
   try {
-    const { id } = JSON.parse(fs.readFileSync(ACTIVO_PATH, 'utf8'));
-    if (Object.prototype.hasOwnProperty.call(ESCENARIOS, id)) return id;
-  } catch { /* todavía no se eligió ninguno */ }
-  return Object.keys(ESCENARIOS)[0];
+    const j = JSON.parse(fs.readFileSync(ACTIVO_PATH, 'utf8'));
+    return j.porTenant || (j.id ? { crianza: j.id } : {});
+  } catch { return {}; }
+}
+
+function leerEscenarioActivo() {
+  const id = leerActivos()[leerTenantActivo()];
+  if (id && existeEscenario(id)) return id;
+  const hay = listarEscenarios();
+  return hay.length ? hay[0].id : null;
 }
 
 function guardarEscenarioActivo(id) {
-  if (!Object.prototype.hasOwnProperty.call(ESCENARIOS, id)) throw new Error(`Escenario "${id}" no existe`);
+  if (!existeEscenario(id)) throw new Error(`El recorrido "${id}" no tiene configuración`);
   fs.mkdirSync(path.dirname(ACTIVO_PATH), { recursive: true });
-  fs.writeFileSync(ACTIVO_PATH, JSON.stringify({ id }, null, 2));
+  fs.writeFileSync(ACTIVO_PATH, JSON.stringify({ porTenant: { ...leerActivos(), [leerTenantActivo()]: id } }, null, 2));
 }
 
 module.exports = { TIPOS, leerDato, guardarDato, leerReglas, guardarReglas, leerEscenarioActivo, guardarEscenarioActivo };

@@ -21,15 +21,15 @@ const path = require('path');
 const verificar = require('./verificar');
 const { obtenerEscenario, resumenCategorias } = require('./escenarios');
 const { leerDato, leerReglas, leerEscenarioActivo } = require('./datosEscenario');
-const { CONFIG, aplicarEscenario, resolver, exportarParaApi, exportarParaRevision, obtenerPersonas, obtenerPropuesta, subirConservando } = require('./solver');
+const { CONFIG, aplicarEscenario, cargarVehiculos, resolver, exportarParaApi, exportarParaRevision, obtenerPersonas, obtenerPropuesta, subirConservando } = require('./solver');
 const { describir } = require('./indicaciones');
-const { guardarBase } = require('./ajustes');
 
 async function main() {
   const escenario = obtenerEscenario(leerEscenarioActivo());
   const reglas = leerReglas(escenario.id);
   aplicarEscenario(escenario, reglas);
   console.log(`Recorrido activo (elegido en el front): ${escenario.titulo} -> "${escenario.nombrePropuesta}"`);
+  console.log(`  ${await cargarVehiculos(escenario.id)}`);
   console.log(`  Horario institucional ${reglas.apertura} a ${reglas.cierre}; ${reglas.turnosSimples ? 'simple en turno mañana/tarde' : 'turno único'}`);
   for (const c of resumenCategorias(CONFIG.CATEGORIAS)) {
     console.log(`  ${c.categoria.padEnd(14)} llega ${c.llegada}, sale ${c.salida}, jornada ${c.estadia}`);
@@ -58,7 +58,7 @@ async function main() {
   let remoto = null;
   if (modo === 'EGRESOS') {
     console.log('\nModo SOLO EGRESOS: trayendo los ingresos de la propuesta en CIMBRAPP...');
-    remoto = await obtenerPropuesta(CONFIG.NOMBRE_PROPUESTA);
+    remoto = await obtenerPropuesta(escenario.id);
     const hayIngresos = remoto && Object.values(remoto.recorridos || {}).some((h) => Object.values(h || {}).some((l) => (l || []).some((x) => x.inOrOut === 'entra')));
     if (!hayIngresos) throw new Error(`La propuesta "${CONFIG.NOMBRE_PROPUESTA}" no tiene ingresos en CIMBRAPP: armá primero los ingresos (o todo).`);
   } else if (modo === 'INGRESOS') {
@@ -119,7 +119,6 @@ async function main() {
   const outDir = path.join(__dirname, 'output', escenario.id);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'recorridos_revision.json'), JSON.stringify(paraRevision, null, 2));
-  guardarBase(escenario.id, { personas: modelo, rutasFinales }); // para los ajustes puntuales desde el front
 
   const apiPayload = exportarParaApi(rutasFinales, { nombrePropuesta: CONFIG.NOMBRE_PROPUESTA, tenant: CONFIG.TENANT, actual: false });
   if (modo === 'EGRESOS') {
@@ -171,7 +170,7 @@ async function main() {
   console.log(`\nSubiendo propuesta "${CONFIG.NOMBRE_PROPUESTA}" a /api/recorridos...`);
   try {
     // chofer, auxiliar y "actual" se cargan a mano en CIMBRAPP: el armado nuevo no los borra
-    const { respuesta, conservados } = await subirConservando(apiPayload);
+    const { respuesta, conservados } = await subirConservando(apiPayload, escenario.id);
     fs.writeFileSync(path.join(outDir, 'recorridos_api_payload.json'), JSON.stringify(apiPayload, null, 2));
     console.log(`Se conservaron de CIMBRAPP chofer/auxiliar en ${conservados} horarios${apiPayload.actual ? ' y la marca de propuesta actual' : ''}.`);
     resumen.subida = { estado: 'ok', fecha: new Date().toISOString() };

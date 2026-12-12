@@ -1,6 +1,6 @@
 // Verificador independiente: recalcula tiempos desde las paradas y chequea las reglas.
 // Uso desde index.js: await verificar(rutasFinales)
-const { CONFIG, obtenerMatrizTiempos, agruparCasas } = require('./solver');
+const { CONFIG, obtenerMatrizTiempos, agruparCasas, jornadaDe } = require('./solver');
 
 const clave = (p) => `${p.latitude.toFixed(5)},${p.longitude.toFixed(5)}`;
 
@@ -80,7 +80,7 @@ async function verificar(rutas, { log = console.log } = {}) {
     const p = personasPorId[id];
     if (llegadaCet[id] === undefined || salidaCet[id] === undefined) { err(`${p.nombre}: sin ingreso o sin egreso`); continue; }
     cubiertos++;
-    const e = salidaCet[id] - llegadaCet[id];
+    const e = jornadaDe(llegadaCet[id], salidaCet[id]); // desde la apertura si llegó antes
     if (e < p.estadia.min - 1e-6 || e > p.estadia.max + 1e-6) err(`estadía ${p.nombre}: ${e.toFixed(0)}min fuera de [${p.estadia.min},${p.estadia.max}]`);
   }
 

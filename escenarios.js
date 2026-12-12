@@ -7,13 +7,14 @@
 //                 (si no existe, se usan las reglasPorDefecto de acá)
 //   preferencias / interjurisdiccional / direcciones / ignorados  (ver datosEscenario.js)
 //
-// Para agregar un escenario nuevo: copiá uno de estos bloques con otra clave.
-// La clave se usa como nombre de carpeta en data/escenarios/ y output/.
+// Los recorridos son las propuestas de CIMBRAPP: se eligen en el front y cada una tiene su
+// configuración en data/escenarios/<id de CIMBRAPP>/ (y su salida en output/<id>/).
 //
 // Reglas (todas las horas en "HH:MM", las duraciones en horas o minutos según el nombre):
 //   apertura / cierre       horario institucional DURO: nadie llega antes de la apertura
 //                           (salvo llegadaAnticipadaMin) ni sale del CET después del cierre
-//   llegadaAnticipadaMin    cuántos minutos antes de su horario de entrada (apertura, o el turno tarde) puede llegar un recorrido (esperan)
+//   llegadaAnticipadaMin    cuántos minutos antes de la APERTURA puede llegar el primer ingreso (esperan en la puerta).
+//                           Solo para el primer ingreso: a mitad del día ya hay gente para recibirlos, no se espera
 //   turnosSimples           true  = la simple (y el apoyo) van en dos turnos: MAÑANA desde la apertura y TARDE hasta el cierre
 //                           false = turno único: la simple y el apoyo se ubican en cualquier lugar de la franja (colonia)
 //   corrimientoTurnoMin     (solo con turnosSimples) cuánto se puede correr el turno manteniendo la jornada completa:
@@ -27,47 +28,93 @@
 //   jornadas.X.margenMin    cuánto se puede acortar como máximo (simple: 0, nunca; completa: 15 en casos puntuales);
 //                           acortarla tiene costo, así que el solver solo lo hace si no queda otra
 
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const { hhmmAMin: h, minAHhmm } = require('./utils');
+const { leerTenantActivo } = require('./tenants');
 
-const ESCENARIOS = {
-  2027: {
-    titulo: '2027',
-    nombrePropuesta: 'Propuesta Claude 2027',
-    reglasPorDefecto: {
-      apertura: '08:00',
-      cierre: '16:00',
-      llegadaAnticipadaMin: 10,
-      turnosSimples: true,
-      corrimientoTurnoMin: 60,
-      salidasCadaMin: 10,
-      todosEnPuntas: true,
-      jornadas: {
-        SIMPLE: { horas: 4, margenMin: 0 },
-        COMPLETA: { horas: 7, margenMin: 15 },
-        APOYO: { horas: 2.5, margenMin: 0 },
-      },
-    },
-  },
+// Cada recorrido es una propuesta de CIMBRAPP y se identifica con SU id de CIMBRAPP (el de la lista de
+// recorridos: id de Firestore; los más viejos, creados antes desde acá, md5 de "recorrido" + nombre).
+// Nunca se deduce el id del nombre si el recorrido ya existe allá. Su configuración vive en data/escenarios/<id>/,
+// con escenario.json = { nombre, creado, copiaDe }.
+const CARPETA = path.join(__dirname, 'data', 'escenarios');
+const idDeNombre = (nombre) => crypto.createHash('md5').update(`recorrido${nombre}`).digest('hex');
+const idValido = (id) => /^[A-Za-z0-9_-]{8,64}$/.test(String(id));
 
-  colonia: {
-    titulo: 'Colonia 2027',
-    nombrePropuesta: 'Propuesta Claude Colonia 2027',
-    reglasPorDefecto: {
-      apertura: '09:00',
-      cierre: '15:00',
-      llegadaAnticipadaMin: 10,
-      turnosSimples: false,
-      corrimientoTurnoMin: 60,
-      salidasCadaMin: 10,
-      todosEnPuntas: true,
-      jornadas: {
-        SIMPLE: { horas: 3, margenMin: 0 },
-        COMPLETA: { horas: 5, margenMin: 15 },
-        APOYO: { horas: 2.5, margenMin: 0 },
-      },
-    },
+// Reglas de un recorrido nuevo que no copia la configuración de otro
+const REGLAS_POR_DEFECTO = {
+  apertura: '08:00',
+  cierre: '16:00',
+  llegadaAnticipadaMin: 10,
+  turnosSimples: true,
+  corrimientoTurnoMin: 60,
+  salidasCadaMin: 10,
+  todosEnPuntas: true,
+  jornadas: {
+    SIMPLE: { horas: 4, margenMin: 0 },
+    COMPLETA: { horas: 7, margenMin: 15 },
+    APOYO: { horas: 2.5, margenMin: 0 },
   },
 };
+
+// meta = { nombre, tenant, ... }. Los configurados antes de que hubiera dispositivos son de crianza.
+function leerMeta(id) {
+  if (!idValido(id)) return null;
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(CARPETA, id, 'escenario.json'), 'utf8'));
+    return { ...m, tenant: m.tenant || 'crianza' };
+  } catch { return null; }
+}
+
+/** El recorrido tiene configuración acá Y es del dispositivo elegido */
+const existeEscenario = (id, tenant = leerTenantActivo()) => {
+  const m = leerMeta(id);
+  return !!m && m.tenant === tenant;
+};
+
+/** Recorridos que tienen configuración guardada acá: [{ id, nombre }] */
+function listarEscenarios() {
+  let dirs = [];
+  try { dirs = fs.readdirSync(CARPETA); } catch { /* todavía no hay */ }
+  const tenant = leerTenantActivo();
+  return dirs.filter(idValido).map((id) => ({ id, ...leerMeta(id) })).filter((e) => e.nombre && e.tenant === tenant).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+function obtenerEscenario(id) {
+  const meta = existeEscenario(id) ? leerMeta(id) : null;
+  if (!meta) throw new Error(`El recorrido "${id}" no tiene configuración en este dispositivo. Elegilo en el front.`);
+  return { id: String(id), titulo: meta.nombre, nombrePropuesta: meta.nombre, reglasPorDefecto: REGLAS_POR_DEFECTO };
+}
+
+/**
+ * Crea la configuración de un recorrido. copiarDe = id de otro recorrido configurado: se copian sus
+ * reglas, personas que cuentan, preferencias, direcciones, interjurisdiccionales e indicaciones (desde ahí
+ * cada uno es independiente). Sin copiarDe, arranca con las reglas por defecto y todo vacío.
+ */
+function crearEscenario({ nombre, copiarDe = null, id = null }) {
+  nombre = String(nombre || '').trim();
+  if (!nombre) throw new Error('Falta el nombre del recorrido');
+  // id = el de CIMBRAPP (los recorridos se crean allá, con id de Firestore)
+  if (!id) throw new Error('Falta el id del recorrido de CIMBRAPP');
+  id = String(id);
+  if (!idValido(id)) throw new Error(`Id de recorrido inválido: ${id}`);
+  if (leerMeta(id)) {
+    if (existeEscenario(id)) return obtenerEscenario(id);
+    throw new Error('Ese recorrido ya tiene configuración en otro dispositivo');
+  }
+  const dir = path.join(CARPETA, id);
+  fs.mkdirSync(dir, { recursive: true });
+  if (copiarDe) {
+    if (!leerMeta(copiarDe)) throw new Error('El recorrido del que querés copiar la configuración no existe');
+    for (const f of fs.readdirSync(path.join(CARPETA, copiarDe))) {
+      if (f.endsWith('.json') && f !== 'escenario.json') fs.copyFileSync(path.join(CARPETA, copiarDe, f), path.join(dir, f));
+    }
+  }
+  fs.writeFileSync(path.join(dir, 'escenario.json'), JSON.stringify({ nombre, tenant: leerTenantActivo(), creado: new Date().toISOString(), copiaDe: copiarDe || null }, null, 2));
+  return obtenerEscenario(id);
+}
+
 
 // Cuánto MÁS que la jornada puede quedarse alguien (llegó unos minutos antes, el egreso sale en la grilla de salidas)
 const EXCESO_ESTADIA_MAX_MIN = 15;
@@ -78,12 +125,6 @@ const JORNADA_FLEX_MIN = 60;
 // Los vehículos pueden salir hasta 1:30 antes de la apertura y volver hasta 1:30 después del cierre
 const FRANJA_VEHICULOS_MIN = 90;
 
-function obtenerEscenario(id) {
-  if (!Object.prototype.hasOwnProperty.call(ESCENARIOS, id)) {
-    throw new Error(`Escenario "${id}" no existe. Opciones: ${Object.keys(ESCENARIOS).join(', ')}`);
-  }
-  return { id: String(id), ...ESCENARIOS[id] };
-}
 
 // Jornadas que existen. Las que van por turno (mañana/tarde) cuando turnosSimples está tildado:
 const JORNADAS = ['SIMPLE', 'COMPLETA', 'APOYO'];
@@ -169,9 +210,9 @@ function construirCategorias(r) {
       ventana(A + D - m, salMaxM, A + D, Math.max(A + 30, A + D - m - F), Math.min(C, salMaxM + F)),
       estadia,
     );
-    // TARDE: lo ideal es cierre - jornada -> cierre; se puede correr hasta `corre` más temprano
-    // (puede llegar llegadaAnticipadaMin antes de su horario y espera)
-    const llMinT = Math.max(llegaDesde, C - D - corre - m - r.llegadaAnticipadaMin);
+    // TARDE: lo ideal es cierre - jornada -> cierre; se puede correr hasta `corre` más temprano.
+    // Sin llegada anticipada: eso es solo para el primer ingreso, antes de la apertura
+    const llMinT = Math.max(llegaDesde, C - D - corre - m);
     cats[`${j}|TARDE`] = categoria(
       ventana(llMinT, C - D + m, C - D, Math.max(llegaDesde, llMinT - F), Math.min(C - 30, C - D + m + F)),
       ventana(C - corre - m, C, C, Math.max(A + 30, C - corre - m - F), C),
@@ -203,4 +244,4 @@ function resumenCategorias(cats) {
   }));
 }
 
-module.exports = { JORNADA_FLEX_MIN, JORNADAS, JORNADAS_CON_TURNO, ESCENARIOS, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };
+module.exports = { JORNADA_FLEX_MIN, JORNADAS, JORNADAS_CON_TURNO, REGLAS_POR_DEFECTO, idDeNombre, idValido, existeEscenario, listarEscenarios, crearEscenario, obtenerEscenario, validarReglas, construirCategorias, franjaVehiculos, resumenCategorias };

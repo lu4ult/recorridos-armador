@@ -1,0 +1,23 @@
+{
+  "apertura": "16:00",
+  "cierre": "20:00",
+  "llegadaAnticipadaMin": 10,
+  "turnosSimples": false,
+  "corrimientoTurnoMin": 60,
+  "salidasCadaMin": 10,
+  "todosEnPuntas": true,
+  "jornadas": {
+    "SIMPLE": {
+      "horas": 4,
+      "margenMin": 0
+    },
+    "COMPLETA": {
+      "horas": 3,
+      "margenMin": 15
+    },
+    "APOYO": {
+      "horas": 2.5,
+      "margenMin": 0
+    }
+  }
+}

@@ -294,6 +294,19 @@
       text-decoration: line-through;
     }
 
+    .tenant-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #1d2939;
+      color: #fff;
+      font-size: 13px;
+    }
+    .tenant-bar label { font-weight: 600; }
+    .tenant-bar select { padding: 4px 8px; border-radius: 6px; border: 0; font-size: 14px; font-weight: 600; }
+    .tenant-info { opacity: .8; }
+
     .escenario-bar {
       display: flex;
       flex-wrap: wrap;
@@ -320,6 +333,13 @@
       background: var(--card);
     }
 
+    .dlg-recorrido { border: 1px solid #d0d5dd; border-radius: 10px; padding: 18px 20px; max-width: 520px; }
+    .dlg-recorrido::backdrop { background: rgba(16, 24, 40, .35); }
+    .dlg-recorrido h3 { margin: 0 0 10px; }
+    .dlg-recorrido label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-weight: 600; }
+    .dlg-recorrido input, .dlg-recorrido select { font: inherit; padding: 5px 6px; font-weight: normal; }
+    .dlg-recorrido .error { color: #b42318; min-height: 1em; margin: 4px 0; }
+    .dlg-botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
     .escenario-info {
       font-size: 13px;
       color: var(--text);
@@ -569,6 +589,14 @@
       margin: 3px 0;
     }
 
+    .semaforo { padding: 0 4px; border-radius: 3px; }
+    .semaforo.amarillo { background: #ffe566; }
+    .semaforo.naranja { background: #ffb15c; }
+    .semaforo.rojo { background: #ff7a7a; }
+    .semaforo.celeste { background: #a8e1fa; }
+    .semaforo.azul { background: #6fa8ff; }
+    .semaforo.violeta { background: #c39bff; }
+    li.leyenda-semaforo { list-style: none; color: #667085; font-size: 0.9em; margin-bottom: 6px; }
     .armado li .detalle {
       color: var(--text-muted);
     }
@@ -628,6 +656,11 @@
 </head>
 
 <body>
+  <div class="tenant-bar">
+    <label for="tenant">Dispositivo:</label>
+    <select id="tenant"></select>
+    <span class="tenant-info" id="tenantInfo"></span>
+  </div>
 
   <header>
     <h1>Preferencias de recorridos</h1>
@@ -642,12 +675,28 @@
       <label for="escenario">Recorrido activo:</label>
       <select id="escenario"></select>
       <span class="escenario-info" id="escenarioInfo"></span>
+      <dialog id="dlgNuevoRecorrido" class="dlg-recorrido">
+        <form method="dialog" onsubmit="return false">
+          <h3 id="dlgRecTitulo">Configurar recorrido</h3>
+          <p class="ayuda">Cada recorrido tiene su propia configuración (reglas, quiénes cuentan, preferencias,
+            direcciones, interjurisdiccionales e indicaciones). Podés arrancar con una copia de la de otro recorrido;
+            desde ahí son independientes: lo que cambies en uno no toca al otro.</p>
+          <label>Configuración inicial
+            <select id="dlgRecCopiar"></select>
+          </label>
+          <p class="error" id="dlgRecError"></p>
+          <div class="dlg-botones">
+            <button type="button" id="dlgRecCancelar">Cancelar</button>
+            <button type="button" id="dlgRecCrear" class="primario">Crear configuración</button>
+          </div>
+        </form>
+      </dialog>
       <form class="reglas" id="formReglas" onsubmit="return false">
         <fieldset>
           <legend>Horario institucional</legend>
           <label>Apertura<input type="time" name="apertura" /></label>
           <label>Cierre<input type="time" name="cierre" /></label>
-          <label title="Cuántos minutos antes de su horario de entrada puede llegar un recorrido (esperan)">Llegar antes (min)<input type="number" name="llegadaAnticipadaMin" min="0" step="5" /></label>
+          <label title="Cuántos minutos antes de la apertura puede llegar el primer ingreso del día (esperan en la puerta). Solo para el primer ingreso: a mitad del día ya hay gente para recibirlos.">Llegar antes de la apertura (min)<input type="number" name="llegadaAnticipadaMin" min="0" step="5" /></label>
           <label title="Cada cuántos minutos puede salir un recorrido del CET. Con 10: 7:00, 7:10, 7:20... Más fino = más recorridos llegan justo a horario (y el armado tarda un poco más). Tiene que dividir a 60.">Salidas cada (min)<input type="number" name="salidasCadaMin" min="5" max="60" step="5" /></label>
         </fieldset>
         <fieldset>
@@ -691,22 +740,6 @@
         <details><summary>Ver todo lo que va haciendo</summary><pre id="logArmado"></pre></details>
       </div>
       <div id="ultimoArmado" class="ayuda">Cargando…</div>
-    </section>
-    <section class="indicaciones">
-      <h2>Ajustes puntuales</h2>
-      <p class="ayuda">Cambios a mano sobre la propuesta <strong>tal como está ahora en CIMBRAPP</strong> (con lo que hayas cambiado allá), sin volver a armar todo (por ejemplo: <em>"pasá a Villavicencio al ingreso de las 8"</em>).
-        Se puede mover, sacar o intercambiar personas; si a alguien ya no le cierra la jornada, el otro sentido se le acomoda solo.
-        Si para hacerlo hay que romper una jornada o un horario, se hace igual y te avisa (puede ser un paso intermedio); incluso si queda algo imposible (que no entren, o un vehículo en dos recorridos a la vez), como paso intermedio, con un aviso para que lo corrijas.
-        Los recorridos que el ajuste no toca se suben tal cual están en CIMBRAPP, con su orden, chofer y auxiliar.
-        Primero te muestra qué cambiaría; al tocar <strong>Guardar y subir</strong> se guarda y se sube a CIMBRAPP en el momento.
-        Ojo: un nuevo <strong>Armar y subir</strong> pisa estos ajustes. Si querés que algo valga siempre, usá una indicación.</p>
-      <textarea id="textoAjuste" placeholder="¿Qué querés ajustar del último armado?"></textarea>
-      <div class="acciones">
-        <button type="button" class="principal" id="btnProbarAjuste">Probar</button>
-        <span id="estadoAjuste" class="ayuda"></span>
-      </div>
-      <div id="resultadoAjuste"></div>
-      <div id="historialAjustes" class="armado"></div>
     </section>
     <section class="indicaciones">
       <h2>Indicaciones</h2>
@@ -754,7 +787,7 @@
       <button type="button" id="btnJornadasWord" title="Descarga esta misma información (leída de CIMBRAPP en este momento) como documento de Word">Descargar en Word</button>
     </h2>
     <p class="ayuda">Cuánto se queda cada persona en el CET según la propuesta <strong>tal como está ahora en CIMBRAPP</strong>
-      (con lo que hayas cambiado allá): desde que llega con el ingreso hasta que sale con el egreso. Arriba, las que no cumplen las reglas de su jornada.</p>
+      (con lo que hayas cambiado allá): desde que llega con el ingreso (o desde la apertura, si llega antes) hasta que sale con el egreso. Arriba, las que no cumplen las reglas de su jornada.</p>
     <div id="jornadasReales"></div>
   </section>
 
@@ -769,7 +802,8 @@
       { valor: 'LLEGADA_DESPUES', label: 'Llegada al destino después de', sentido: 'egreso' },
     ];
 
-    let escenarios = []; // [{ id, titulo, nombrePropuesta }]
+    let escenarios = []; // [{ id, titulo, nombrePropuesta, configurado, actual, enCimbrapp }]
+    let errorListaCimbrapp = null;
     let escenario = null; // id del escenario que se está editando
     let personas = [];
     // Todo lo de abajo es del escenario elegido:
@@ -789,6 +823,28 @@
       document.getElementById('vacio').textContent = texto;
     }
 
+    // Dispositivo (tenant): cambia todo (personas, recorridos, configuración), así que se recarga la página
+    async function cargarTenant() {
+      const sel = document.getElementById('tenant');
+      try {
+        const { id, tenants } = await fetch('/api/tenant').then((r) => r.json());
+        sel.innerHTML = tenants.map((t) => `<option value="${t.id}">${t.nombre}</option>`).join('');
+        sel.value = id;
+        document.getElementById('tenantInfo').textContent = `https://${id}.cimbrapp.online`;
+      } catch {
+        document.getElementById('tenantInfo').textContent = 'El servidor no conoce los dispositivos: cerrá la ventana del servidor y abrí de nuevo "iniciar server.bat".';
+      }
+      sel.addEventListener('change', async () => {
+        const r = await fetch('/api/tenant', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
+        if (!r.ok) {
+          alert((await r.json().catch(() => ({}))).error || 'No se pudo cambiar de dispositivo.');
+          window.location.reload();
+          return;
+        }
+        window.location.reload();
+      });
+    }
+
     async function cargarTodo() {
       const [resEscenarios, resPersonas, resActivo] = await Promise.all([
         fetch('/api/escenarios'),
@@ -796,30 +852,101 @@
         fetch('/api/escenario-activo'),
       ]);
       if (!resPersonas.ok) return mostrarError('No pude traer las personas desde CIMBRAPP. Revisá la consola del servidor.');
-      escenarios = await resEscenarios.json();
+      ({ escenarios, errorCimbrapp: errorListaCimbrapp } = await resEscenarios.json());
       personas = await resPersonas.json();
       const { id: activo } = await resActivo.json();
 
       const select = document.getElementById('escenario');
-      select.innerHTML = escenarios.map((e) => `<option value="${e.id}">${e.titulo}</option>`).join('');
-      select.value = activo;
+      pintarListaRecorridos(activo);
       select.addEventListener('change', async () => {
-        // El elegido acá es el que arma node index.js
-        await fetch('/api/escenario-activo', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: select.value }),
-        });
-        await cargarEscenario(select.value);
+        const e = escenarios.find((x) => x.id === select.value);
+        if (e && !e.configurado) {
+          const anterior = escenario;
+          const creado = await pedirConfiguracion(e);
+          if (!creado) { select.value = anterior || ''; return; }
+          await elegirRecorrido(creado);
+          return;
+        }
+        await elegirRecorrido(select.value);
       });
-      await cargarEscenario(activo);
+      const e = escenarios.find((x) => x.id === activo);
+      if (activo && e && e.configurado && !e.actual) await cargarEscenario(activo);
+      else document.getElementById('escenarioInfo').innerHTML = '<strong>Elegí un recorrido para trabajar.</strong>';
+    }
+
+    function pintarListaRecorridos(elegido) {
+      const select = document.getElementById('escenario');
+      // dos recorridos con el mismo nombre en CIMBRAPP: se distinguen por el id
+      const repetidos = new Set(escenarios.map((e) => e.nombre).filter((n, i, t) => t.indexOf(n) !== i));
+      const opcion = (e) => {
+        if (repetidos.has(e.nombre)) e = { ...e, nombre: `${e.nombre} [id ${e.id.slice(0, 6)}…]` };
+        if (e.actual) return `<option value="${e.id}" disabled>${esc(e.nombre)} — actual en CIMBRAPP, no se puede tocar</option>`;
+        if (!e.enCimbrapp) return `<option value="${e.id}" disabled>${esc(e.nombre)} — ya no está en CIMBRAPP</option>`;
+        return `<option value="${e.id}">${esc(e.nombre)}${!e.configurado ? ' (sin configurar)' : ''}</option>`;
+      };
+      select.innerHTML = (elegido ? '' : '<option value="" disabled>Elegí un recorrido…</option>')
+        + escenarios.map(opcion).join('');
+      select.value = elegido || '';
+    }
+
+    // El elegido es el que arma node index.js
+    async function elegirRecorrido(id) {
+      await fetch('/api/escenario-activo', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      pintarListaRecorridos(id);
+      await cargarEscenario(id);
+    }
+
+    /** Crea la configuración de un recorrido de CIMBRAPP que todavía no tiene. Devuelve el id o null. */
+    function pedirConfiguracion(e) {
+      const dlg = document.getElementById('dlgNuevoRecorrido');
+      const copiar = document.getElementById('dlgRecCopiar');
+      const error = document.getElementById('dlgRecError');
+      document.getElementById('dlgRecTitulo').textContent = `Configurar "${e.nombre}"`;
+      error.textContent = '';
+      const configurados = escenarios.filter((x) => x.configurado && !x.actual);
+      copiar.innerHTML = configurados.map((x) => `<option value="${x.id}">Copiar la de "${esc(x.nombre)}"</option>`).join('')
+        + '<option value="">Empezar vacía (reglas por defecto, todos cuentan, sin preferencias)</option>';
+      copiar.value = escenario && configurados.some((x) => x.id === escenario) ? escenario : (configurados[0] ? configurados[0].id : '');
+      return new Promise((resolve) => {
+        const crear = document.getElementById('dlgRecCrear');
+        const cancelar = document.getElementById('dlgRecCancelar');
+        const cerrar = (valor) => { crear.onclick = null; cancelar.onclick = null; dlg.onclose = null; dlg.close(); resolve(valor); };
+        cancelar.onclick = () => cerrar(null);
+        dlg.onclose = () => resolve(null);
+        crear.onclick = async () => {
+          crear.disabled = true;
+          try {
+            const r = await fetch('/api/escenarios', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: e.id, nombre: e.nombre, copiarDe: copiar.value || null }),
+            });
+            const d = await r.json();
+            if (!r.ok) { error.textContent = d.error || 'No se pudo crear.'; return; }
+            e.configurado = true;
+            cerrar(d.id);
+          } catch (err) {
+            error.textContent = `No se pudo crear: ${err.message}`;
+          } finally {
+            crear.disabled = false;
+          }
+        };
+        dlg.showModal();
+        copiar.focus();
+      });
     }
 
     async function cargarEscenario(id) {
       escenario = id;
       const e = escenarios.find((x) => x.id === id);
-      document.getElementById('escenarioInfo').innerHTML =
-        `<strong>Armar y subir</strong> lo sube como <strong>"${e.nombrePropuesta}"</strong>.`;
+      document.getElementById('escenarioInfo').innerHTML = (e.enCimbrapp
+        ? `<strong>Armar y subir</strong> reemplaza el recorrido <strong>"${esc(e.nombrePropuesta)}"</strong> de CIMBRAPP.`
+        : `<span class="error">"${esc(e.nombrePropuesta)}" ya no está en la lista de CIMBRAPP: no se puede subir.</span>`)
+        + (errorListaCimbrapp ? ` <span class="error">${esc(errorListaCimbrapp)}</span>` : '');
       document.title = `Preferencias — ${e.titulo}`;
 
       const [r, p, i, ig, d, ind] = await Promise.all(
@@ -835,8 +962,6 @@
       indicaciones = ind;
       propuesta = null;
       pintarIndicaciones();
-      resultadoAjuste = null;
-      pintarAjuste();
       cargarUltimoArmado();
       cargarJornadas();
 
@@ -1112,8 +1237,6 @@
       { tipos: ['VEHICULO_SIN_PUNTA'], titulo: 'Vehículos que no empiezan o no terminan', grave: true, abierto: true },
       { tipos: ['INDICACION_FLEXIBLE_ROTA'], titulo: 'Indicaciones que no se cumplieron (para no dejar a nadie afuera)', grave: true, abierto: true },
       { tipos: ['JORNADA_FUERA'], titulo: 'Jornadas más cortas o más largas que las reglas', grave: true, abierto: true },
-      { tipos: ['AJUSTE_IMPOSIBLE'], titulo: 'Recorridos que así como están NO se pueden hacer (pasos intermedios a corregir)', grave: true, abierto: true },
-      { tipos: ['FUERA_DE_REGLA'], titulo: 'Recorridos fuera de las reglas (por ajustes a mano)', grave: true, abierto: true },
       { tipos: ['PREFERENCIA_CONTRADICTORIA', 'PREFERENCIA_SIN_USO', 'PREFERENCIA_HUERFANA'], titulo: 'Preferencias que no se aplicaron' },
     ];
     const MOTIVOS = {
@@ -1151,7 +1274,6 @@
         return;
       }
       if (escenario !== id) return;
-      pintarHistorialAjustes(d);
       if (!d.hay) {
         caja.innerHTML = 'Todavía no se armó este recorrido. Tocá <strong>Armar y subir</strong>.';
         return;
@@ -1170,10 +1292,9 @@
           ok: `<span class="ok">subido a CIMBRAPP como "${esc(r.nombrePropuesta)}"</span>`,
           error: `<span class="error">no se pudo subir: ${esc(r.subida.error)}</span>`,
           subiendo: '<span class="error">la subida no terminó (se cortó el proceso)</span>',
-          pendiente: `<span class="error">tiene ${r.ajustes || ''} ajustes puntuales sin subir</span>`,
         }[r.subida.estado] || '');
-        if (r.subida.estado === 'pendiente' || r.subida.estado === 'error') {
-          partes.push(`<button type="button" class="principal" onclick="subirArmado()">${r.subida.estado === 'error' ? 'Reintentar subida' : 'Subir a CIMBRAPP'}</button>`);
+        if (r.subida.estado === 'error') {
+          partes.push('<button type="button" class="principal" onclick="subirArmado()">Reintentar subida</button>');
         }
       }
       const v = d.revisar;
@@ -1204,103 +1325,8 @@
 
     document.getElementById('btnActualizarArmado').addEventListener('click', cargarUltimoArmado);
 
-    // ---- Ajustes puntuales: Claude traduce el cambio, el servidor lo prueba sobre el último armado ----
-    let resultadoAjuste = null;
-
-    function pintarHistorialAjustes(d) {
-      const caja = document.getElementById('historialAjustes');
-      const btn = document.getElementById('btnProbarAjuste');
-      // el ajuste parte de la propuesta tal como está en CIMBRAPP: siempre se puede intentar
-      btn.disabled = false;
-      btn.title = '';
-      if (!d.hay) { caja.innerHTML = ''; return; }
-      const lista = d.ajustes || [];
-      caja.innerHTML = lista.length ? grupoHtml('Ajustes hechos sobre este armado', lista.map((a) => {
-        const cuando = new Date(a.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-        return `<li><strong>${esc(a.texto)}</strong> <span class="detalle">(${esc(cuando)})</span><ul>${(a.cambios || []).map((c) => `<li class="detalle">${esc(c)}</li>`).join('')}</ul></li>`;
-      })) : '';
-    }
-
-    function pintarAjuste() {
-      const caja = document.getElementById('resultadoAjuste');
-      const r = resultadoAjuste;
-      if (!r) { caja.innerHTML = ''; return; }
-      const lista = (titulo, items, clase = '') => items.length ? `<div style="margin-top:6px"><strong>${titulo}</strong><ul>${items.map((x) => `<li class="${clase}">${esc(x)}</li>`).join('')}</ul></div>` : '';
-      caja.innerHTML = `<div class="propuesta">
-        <div><strong>Entendí:</strong> ${esc(r.entendi)}</div>
-        ${r.pregunta ? `<div style="margin-top:6px"><strong>Necesito saber:</strong> ${esc(r.pregunta)}</div>` : ''}
-        ${lista('Ajustes:', r.ajustes)}
-        ${lista('Qué cambia:', r.cambios)}
-        ${lista('Avisos:', r.avisos)}
-        ${lista(r.cambios.length ? 'No se puede guardar:' : 'No se pudo:', r.errores, 'error')}
-        <div class="acciones">
-          ${r.guardable ? '<button type="button" class="principal" onclick="guardarAjuste(this)">Guardar y subir</button>' : ''}
-          <button type="button" onclick="descartarAjuste()">${r.guardable ? 'Descartar' : 'Cerrar'}</button>
-        </div>
-      </div>`;
-    }
-
-    async function probarAjuste() {
-      const texto = document.getElementById('textoAjuste').value.trim();
-      const estado = document.getElementById('estadoAjuste');
-      const btn = document.getElementById('btnProbarAjuste');
-      if (!texto || btn.disabled) return;
-      btn.disabled = true;
-      estado.className = 'ayuda';
-      estado.textContent = 'Pensando y probando el cambio…';
-      resultadoAjuste = null;
-      pintarAjuste();
-      const id = escenario;
-      try {
-        const res = await fetch(urlDato('ajustes/probar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error || 'Error');
-        if (escenario !== id) return;
-        resultadoAjuste = body;
-        estado.textContent = '';
-      } catch (err) {
-        estado.className = 'ayuda error';
-        estado.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
-      pintarAjuste();
-    }
-
-    async function guardarAjuste(btn) {
-      const estado = document.getElementById('estadoAjuste');
-      if (btn) btn.disabled = true;
-      estado.className = 'ayuda';
-      estado.textContent = 'Guardando y subiendo a CIMBRAPP...';
-      try {
-        const res = await fetch(urlDato('ajustes/confirmar'), { method: 'POST' });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error || 'Error');
-        resultadoAjuste = null;
-        document.getElementById('textoAjuste').value = '';
-        if (body.subida && body.subida.ok) {
-          estado.className = 'ayuda ok';
-          estado.textContent = 'Ajuste guardado y subido a CIMBRAPP.';
-        } else {
-          estado.className = 'ayuda error';
-          estado.textContent = 'El ajuste se guardó, pero no se pudo subir: ' + ((body.subida && body.subida.error) || 'error desconocido') + ' Podés reintentar con "Reintentar subida".';
-        }
-      } catch (err) {
-        if (btn) btn.disabled = false;
-        estado.className = 'ayuda error';
-        estado.textContent = err.message;
-      }
-      pintarAjuste();
-      cargarUltimoArmado();
-    }
-
-    function descartarAjuste() {
-      resultadoAjuste = null;
-      pintarAjuste();
-    }
-
     async function subirArmado() {
-      if (!confirm('Se va a subir a CIMBRAPP el último armado de "' + tituloDe(escenario) + '", con sus ajustes puntuales (reemplaza la propuesta ya subida con ese nombre). ¿Seguir?')) return;
+      if (!confirm('Se va a subir a CIMBRAPP el último armado de "' + tituloDe(escenario) + '" (reemplaza la propuesta ya subida con ese nombre). ¿Seguir?')) return;
       try {
         const res = await fetch(urlDato('subir'), { method: 'POST' });
         const body = await res.json();
@@ -1310,11 +1336,6 @@
       }
       cargarUltimoArmado();
     }
-
-    document.getElementById('btnProbarAjuste').addEventListener('click', probarAjuste);
-    document.getElementById('textoAjuste').addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) probarAjuste();
-    });
 
     // ---- Armar y subir desde acá: el servidor corre node index.js y vamos mostrando lo que hace ----
     let lineasArmado = 0;
@@ -1334,9 +1355,9 @@
       const titulo = tituloDe(escenario);
       const modo = document.getElementById('modoArmado').value;
       const que = {
-        TODO: 'Se van a armar los ingresos y egresos de "' + titulo + '" y subir la propuesta a CIMBRAPP (reemplaza la que ya esté subida con ese nombre).',
-        INGRESOS: 'Se van a armar SOLO LOS INGRESOS de "' + titulo + '" y subirlos a CIMBRAPP. Los egresos de la propuesta quedan vacíos: cuando termines de acomodar los ingresos, armá "Solo egresos".',
-        EGRESOS: 'Se van a armar SOLO LOS EGRESOS de "' + titulo + '", respetando los ingresos que están ahora en CIMBRAPP (no se tocan), y subirlos.',
+        TODO: 'Se van a armar los ingresos y los egresos de "' + titulo + '" (planilla verde y roja) y subir la propuesta a CIMBRAPP. Reemplaza lo que haya allá en este recorrido.',
+        INGRESOS: 'Se van a armar SOLO LOS INGRESOS de "' + titulo + '" (planilla verde) y subirlos a CIMBRAPP. La planilla roja queda vacía: si había egresos, se borran. Cuando termines de acomodar los ingresos, usá "Solo egresos".',
+        EGRESOS: 'Se van a armar SOLO LOS EGRESOS de "' + titulo + '" (planilla roja), respetando los ingresos que están ahora en CIMBRAPP, que no se tocan, y subirlos. Si ya había egresos, se reemplazan.',
       }[modo];
       if (!confirm(que + '\n\nPuede tardar varios minutos. Mientras tanto podés seguir usando la página. ¿Seguir?')) return;
       const btn = document.getElementById('btnArmar');
@@ -1426,7 +1447,7 @@
       if (id !== escenario) return; // se cambió de recorrido mientras cargaba
       if (!d.hay) { caja.innerHTML = `<p class="ayuda">La propuesta "${esc(d.nombrePropuesta)}" todavía no está en CIMBRAPP.</p>`; return; }
       const linea = (p) => {
-        const det = p.llega != null && p.sale != null ? ` (llega ${hm(p.llega)}, sale ${hm(p.sale)})` : '';
+        const det = p.llega != null && p.sale != null ? ` (llega ${hm(p.llega)}${p.cuentaDesde != null ? `, cuenta desde las ${hm(p.cuentaDesde)}` : ''}, sale ${hm(p.sale)})` : '';
         const ideal = p.objetivo != null ? duracionTexto(p.objetivo) : '';
         const permite = p.min != null ? `entre ${duracionTexto(p.min)} y ${duracionTexto(p.max)}` : '';
         const texto = {
@@ -1438,11 +1459,13 @@
           SIN_RECORRIDO: 'sin ingreso ni egreso',
           NO_CUENTA: `está en la propuesta${p.ingreso ? ` (ingreso ${esc(p.ingreso)})` : ''}${p.egreso ? ` (egreso ${esc(p.egreso)})` : ''} pero no cuenta en este recorrido`,
         }[p.estado];
-        return `<li><strong>${esc(p.nombre)}</strong>${p.categoria ? ` <span class="detalle">(${esc(p.categoria.replace('|', ' '))})</span>` : ''}: ${texto}.</li>`;
+        return `<li><strong${p.semaforo ? ` class="semaforo ${p.semaforo}"` : ''}>${esc(p.nombre)}</strong>${p.categoria ? ` <span class="detalle">(${esc(p.categoria.replace('|', ' '))})</span>` : ''}: ${texto}.</li>`;
       };
       const de = (...estados) => d.personas.filter((p) => estados.includes(p.estado)).map(linea);
       let html = '';
-      html += grupoHtml('Jornadas fuera de las reglas', de('CORTA', 'LARGA'), { grave: true, abierto: true });
+      const fuera = d.personas.filter((p) => p.estado === 'CORTA' || p.estado === 'LARGA').sort((a, b) => (b.desvio || 0) - (a.desvio || 0)).map(linea);
+      if (fuera.length) fuera.unshift('<li class="leyenda-semaforo">El color del nombre dice cuánto se sale de lo que permiten las reglas. Más corta: <span class="semaforo amarillo">hasta 30 min</span> <span class="semaforo naranja">de 31 a 60 min</span> <span class="semaforo rojo">más de 1 h</span>. Más larga: <span class="semaforo celeste">hasta 30 min</span> <span class="semaforo azul">de 31 a 60 min</span> <span class="semaforo violeta">más de 1 h</span>. Ordenadas de la más grave a la menos grave.</li>');
+      html += grupoHtml('Jornadas fuera de las reglas', fuera, { grave: true, abierto: true }).replace(/<span class="cuenta">\d+<\/span>/, `<span class="cuenta">${fuera.length ? fuera.length - 1 : 0}</span>`);
       html += grupoHtml('Con un solo sentido o sin recorrido', de('SIN_INGRESO', 'SIN_EGRESO', 'SIN_RECORRIDO'), { grave: true, abierto: true });
       html += grupoHtml('En la propuesta pero no cuentan en este recorrido', de('NO_CUENTA'), { grave: true, abierto: true });
       html += grupoHtml('Todas las jornadas', d.personas.filter((p) => p.jornada != null).map(linea), { abierto: true });
@@ -1452,9 +1475,9 @@
     document.getElementById('btnJornadas').addEventListener('click', cargarJornadas);
     document.getElementById('btnJornadasWord').addEventListener('click', () => { window.location.href = urlDato('jornadas.docx'); });
     const AYUDA_MODO = {
-      TODO: '<strong>Ingresos y egresos:</strong> arma todo desde cero y reemplaza la propuesta en CIMBRAPP. Lo que hayas cambiado a mano allá en los recorridos se pierde (chofer, auxiliar y la marca de actual se conservan).',
-      INGRESOS: '<strong>Solo ingresos:</strong> arma desde cero (pensando en que a cada uno le cierre la jornada) pero sube solo los ingresos; los egresos de la propuesta quedan vacíos. Después acomodá los ingresos a mano en CIMBRAPP y armá <strong>Solo egresos</strong>.',
-      EGRESOS: '<strong>Solo egresos:</strong> trae de CIMBRAPP los ingresos tal como están ahora (con lo que acomodaste a mano) y no los toca: arma solo los egresos, para que a cada uno le cierre la jornada con su ingreso. Quien no tiene ingreso allá, no lleva egreso.',
+      TODO: '<strong>Ingresos y egresos:</strong> arma todo, completo: las paradas de ingreso (planilla verde) y las de egreso (planilla roja). Reemplaza la propuesta en CIMBRAPP, así que lo que hayas cambiado a mano allá en los recorridos se pierde (el chofer, el auxiliar y la marca de actual se conservan).',
+      INGRESOS: '<strong>Solo ingresos:</strong> completa la planilla verde y deja vacía la roja, para que después acomodes los ingresos a mano en CIMBRAPP. Los arma pensando en la jornada completa, para que después a cada uno le cierre la salida. Si la propuesta ya tenía egresos, se borran. Cuando termines de acomodar, usá <strong>Solo egresos</strong>.',
+      EGRESOS: '<strong>Solo egresos:</strong> completa la planilla roja. Lee de CIMBRAPP los ingresos tal como están ahora (con lo que acomodaste a mano) y no los toca: calcula y arma solo las salidas, para que a cada uno le cierre la jornada con su ingreso. Si ya había egresos, se reemplazan. Quien no tiene ingreso en la planilla verde no lleva egreso.',
     };
     const pintarAyudaModo = () => { document.getElementById('ayudaModoArmado').innerHTML = AYUDA_MODO[document.getElementById('modoArmado').value]; };
     document.getElementById('modoArmado').addEventListener('change', pintarAyudaModo);
@@ -1559,6 +1582,7 @@
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) interpretarIndicacion();
     });
 
+    cargarTenant();
     cargarTodo();
   </script>
 

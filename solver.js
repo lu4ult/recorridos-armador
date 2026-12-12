@@ -23,6 +23,7 @@ const path = require('path');
 const { haversineKm, hhmmAMin, minAHhmm } = require('./utils');
 const { validarReglas, construirCategorias, franjaVehiculos } = require('./escenarios');
 const { crearFiltro } = require('./indicaciones');
+const { leerTenantActivo, datosTenant } = require('./tenants');
 
 // =======================================================================
 // 1) CONFIG
@@ -69,11 +70,15 @@ const CONFIG = {
   ESPERA_MAX_MIN: 30,
 
   // Flota fija. conDependencia / sinDependencia = lugares de cada tipo.
+  // Flota y capacidades: se leen de CIMBRAPP (vehiculosInfo de la propuesta) con cargarVehiculos().
+  // Esta lista es solo el último recurso si CIMBRAPP no responde.
   VEHICULOS: [
     { nombre: 'Minibus 15+1', conDependencia: 2, sinDependencia: 12 },
     { nombre: 'Furgon', conDependencia: 3, sinDependencia: 3 },
     { nombre: 'Minibus 9+1', conDependencia: 1, sinDependencia: 9, esHabilitacionInterjurisdiccional: true },
   ],
+  // CIMBRAPP no informa qué vehículo tiene habilitación interjurisdiccional: va acá, por nombre
+  HABILITACION_INTERJURISDICCIONAL: ['Minibus 9+1'],
 
   // Pesos de la función de costo (menor = mejor).
   PESOS: {
@@ -112,9 +117,10 @@ const CONFIG = {
   // Opciones extra de HiGHS (ver documentación de HiGHS)
   OPCIONES_HIGHS: { mip_heuristic_effort: 0.3 },
 
-  // API de CIMBRAPP (fijo, sin variables de entorno)
+  // API de CIMBRAPP: la del dispositivo (tenant) elegido en el front (ver tenants.js y aplicarTenant)
   API_BASE_URL: 'https://crianza.cimbrapp.online',
   TENANT: 'CRIANZA',
+  TENANT_ID: 'crianza',
   NOMBRE_PROPUESTA: null, // lo pone el escenario
   ESCENARIO: null,
   // Indicaciones guardadas del escenario (indicaciones.js): lo arma resolver()
@@ -125,11 +131,20 @@ const CONFIG = {
  * Carga en CONFIG las reglas del escenario (horarios, estadías, franja de
  * vehículos, nombre de la propuesta). Hay que llamarla antes de resolver().
  */
+/** Apunta todo a CIMBRAPP del dispositivo elegido (crianza, losmirasoles...) */
+function aplicarTenant(id = leerTenantActivo()) {
+  const t = datosTenant(id);
+  CONFIG.TENANT_ID = t.id;
+  CONFIG.TENANT = t.TENANT;
+  CONFIG.API_BASE_URL = t.API_BASE_URL;
+}
+
 function aplicarEscenario(escenario, reglas) {
   const errores = validarReglas(reglas);
   if (errores.length) throw new Error(`Reglas de "${escenario.titulo}" inválidas: ${errores.join('; ')}`);
   CONFIG.ESCENARIO = escenario.id;
   CONFIG.NOMBRE_PROPUESTA = escenario.nombrePropuesta;
+  CONFIG.ID_PROPUESTA = escenario.id; // id del recorrido en CIMBRAPP
   CONFIG.APERTURA = h(reglas.apertura);
   CONFIG.CIERRE = h(reglas.cierre);
   CONFIG.TODOS_EN_PUNTAS = reglas.todosEnPuntas === true;
@@ -883,17 +898,17 @@ function resolverSentidos(highs, partes, { ocupado = new Set(), cargaFija = [], 
           const { min, max, objetivo } = p.estadia;
           if (pareja && pareja.has(id)) {
             const otra = pareja.get(id);
-            const e = dir === 'IN' ? otra - (o.s + ev.D) : o.s - otra;
+            const e = dir === 'IN' ? jornadaDe(o.s + ev.D, otra) : jornadaDe(otra, o.s);
             if (e < min - 1e-9 || e > max + 1e-9) { ok = false; break; }
             if (objetivo != null) costo += W.desvioEstadia * Math.abs(e - objetivo);
             costo += costoJornadaFuera(p, e);
           } else if (dir === 'IN') {
             // tiene que quedar alguna salida del CET con estadía válida
-            const a = o.s + ev.D;
+            const a = llegadaEfectiva(o.s + ev.D);
             const dMin = Math.max(p.salida.min, p.ventanaEgreso.min);
             const dMax = Math.min(p.salida.max, p.ventanaEgreso.max);
             if (a + max < dMin - 1e-9 || a + min > dMax + 1e-9) { ok = false; break; }
-          } else if (o.s - min < p.llegada.min - 1e-9 || o.s - max > p.llegada.max + 1e-9) { ok = false; break; }
+          } else if (o.s - min < llegadaEfectiva(p.llegada.min) - 1e-9 || o.s - max > llegadaEfectiva(p.llegada.max) + 1e-9) { ok = false; break; }
         }
         if (!ok) continue;
         const franjas = franjasOcupadas(o.s, ev.ocupacion);
@@ -992,6 +1007,13 @@ function resolverSentidos(highs, partes, { ocupado = new Set(), cargaFija = [], 
   return out;
 }
 
+/**
+ * La jornada se cuenta desde la apertura: si el primer ingreso llega antes (esperan en la puerta), esos
+ * minutos no son jornada. jornada = salida del CET - llegadaEfectiva(llegada al CET).
+ */
+const llegadaEfectiva = (llega) => Math.max(llega, CONFIG.APERTURA);
+const jornadaDe = (llega, sale) => sale - llegadaEfectiva(llega);
+
 /** Costo de que la jornada (estadía e) se salga de lo que piden las reglas (0 si está dentro) */
 function costoJornadaFuera(p, e) {
   const { minRegla, maxRegla } = p.estadia;
@@ -1015,7 +1037,7 @@ function jornadasFuera(rutasFinales) {
   const out = [];
   for (const [id, p] of quien) {
     if (!llega.has(id) || !sale.has(id)) continue;
-    const e = sale.get(id) - llega.get(id);
+    const e = jornadaDe(llega.get(id), sale.get(id));
     const { minRegla, maxRegla, objetivo } = p.estadia;
     if (minRegla == null) continue;
     if (e < minRegla - 1e-9 || e > maxRegla + 1e-9) {
@@ -1042,8 +1064,14 @@ function personasConPareja(personas, dir, pareja, rangoOtro = new Map()) {
     const r = otra !== undefined ? { min: otra, max: otra } : rangoOtro.get(p.idx);
     if (!r) return p;
     const { min, max } = p.estadia;
-    if (dir === 'IN') return { ...p, llegada: { ...p.llegada, min: Math.max(p.llegada.min, r.min - max), max: Math.min(p.llegada.max, r.max - min) } };
-    return { ...p, salida: { ...p.salida, min: Math.max(p.salida.min, r.min + min), max: Math.min(p.salida.max, r.max + max) } };
+    const A = CONFIG.APERTURA;
+    if (dir === 'IN') {
+      // la jornada cuenta desde la apertura: llegar antes de abrir equivale a llegar a la apertura
+      const desde = r.min - max <= A ? p.llegada.min : Math.max(p.llegada.min, r.min - max);
+      const hasta = r.max - min < A ? desde - 1 : Math.min(p.llegada.max, r.max - min); // < A: ninguna llegada sirve
+      return { ...p, llegada: { ...p.llegada, min: desde, max: hasta } };
+    }
+    return { ...p, salida: { ...p.salida, min: Math.max(p.salida.min, llegadaEfectiva(r.min) + min), max: Math.min(p.salida.max, llegadaEfectiva(r.max) + max) } };
   });
 }
 
@@ -1092,7 +1120,7 @@ async function resolverMILP(ctxIN, ctxOUT, opcionesIN, opcionesOUT, { limiteSegu
     for (const y of sol.OUT.elegidas) for (const id of y.ids) sale.set(id, hora(y));
     let desvio = 0;
     for (const p of personas) {
-      if (p.estadia.objetivo != null && llega.has(p.idx) && sale.has(p.idx)) desvio += Math.abs(sale.get(p.idx) - llega.get(p.idx) - p.estadia.objetivo);
+      if (p.estadia.objetivo != null && llega.has(p.idx) && sale.has(p.idx)) desvio += Math.abs(jornadaDe(llega.get(p.idx), sale.get(p.idx)) - p.estadia.objetivo);
     }
     const sinRecorrido = new Set([...sol.IN.noAtendidos, ...sol.OUT.noAtendidos]).size;
     // cada sentido que le falta a alguien cuenta medio: así una vuelta que lo recupera en un sentido ya mejora
@@ -1312,8 +1340,13 @@ async function obtenerPersonas(baseUrl = CONFIG.API_BASE_URL) {
 const idPropuesta = (nombre) => crypto.createHash('md5').update(`recorrido${nombre}`).digest('hex');
 
 /** Lee de CIMBRAPP la propuesta tal como está ahora (con los cambios hechos allá). null si no existe. */
-async function obtenerPropuesta(nombre = CONFIG.NOMBRE_PROPUESTA, baseUrl = CONFIG.API_BASE_URL) {
-  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${idPropuesta(nombre)}`;
+/**
+ * Propuesta de CIMBRAPP por su id (el de la lista de recorridos; los creados desde acá usan idPropuesta(nombre),
+ * pero los creados en CIMBRAPP tienen otro). null si no existe.
+ */
+async function obtenerPropuesta(id, baseUrl = CONFIG.API_BASE_URL) {
+  if (!id || typeof id !== 'string') throw new Error('Falta el id de la propuesta de CIMBRAPP');
+  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${encodeURIComponent(id)}`;
   const res = await fetchReintentando(url);
   if (res.status === 404) return null;
   const texto = await res.text().catch(() => '');
@@ -1349,22 +1382,90 @@ function conservarDeRemoto(payload, remoto) {
  * Sube la propuesta conservando lo cargado a mano en CIMBRAPP (chofer, auxiliar, "actual"). Si no puede
  * leer la propuesta de allá, NO sube (para no borrar esos datos). Devuelve { respuesta, conservados }.
  */
-async function subirConservando(payload, baseUrl = CONFIG.API_BASE_URL) {
+/** Sube la propuesta al recorrido de CIMBRAPP con ese id, conservando choferes, auxiliares y "actual" de allá */
+async function subirConservando(payload, id, baseUrl = CONFIG.API_BASE_URL) {
+  if (!id) throw new Error('Falta el id del recorrido de CIMBRAPP: no se subió nada.');
   let remoto;
   try {
-    remoto = await obtenerPropuesta(payload.info.name, baseUrl);
+    remoto = await obtenerPropuesta(id, baseUrl);
   } catch (err) {
     throw new Error(`No pude leer la propuesta de CIMBRAPP para conservar choferes y auxiliares (${err.message}). No se subió nada: probá de nuevo con "Subir a CIMBRAPP".`);
   }
   conservarDeRemoto(payload, remoto);
   const conservados = Object.values(payload.choferes || {}).reduce((a, x) => a + Object.values(x).filter((c) => choferCargado(c)).length, 0);
-  const respuesta = await subirPropuesta(payload, baseUrl);
+  const respuesta = await subirPropuesta(payload, id, baseUrl);
   return { respuesta, conservados };
 }
 
-async function subirPropuesta(payload, baseUrl = CONFIG.API_BASE_URL) {
-  const id = idPropuesta(payload.info.name);
-  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${id}`;
+/**
+ * Recorridos de CIMBRAPP: { actual: { id, nombre }, disponibles: [{ id, nombre }] }.
+ * El "actual" es el que se está usando hoy: no se toca nunca desde acá.
+ */
+async function obtenerRecorridosCimbrapp(baseUrl = CONFIG.API_BASE_URL) {
+  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/actual`;
+  const res = await fetchReintentando(url);
+  const texto = await res.text().catch(() => '');
+  if (!res.ok) throw new Error(`GET ${url} -> ${res.status} ${res.statusText}`);
+  const body = JSON.parse(texto);
+  const a = body.actual || (body.data && body.data.actual) || null;
+  const disponibles = (body.disponibles || (body.data && body.data.disponibles) || []).map((d) => ({ id: String(d.id), nombre: d.name }));
+  return { actual: a ? { id: String(a.id), nombre: (a.info && a.info.name) || '', vehiculosInfo: a.vehiculosInfo || null } : null, disponibles };
+}
+
+/** vehiculosInfo de CIMBRAPP ({ nombre: { sinDependencia, conDependencia } }) -> formato de CONFIG.VEHICULOS */
+function vehiculosDeInfo(info) {
+  return Object.entries(info || {})
+    .map(([nombre, c]) => ({
+      nombre,
+      conDependencia: Number((c || {}).conDependencia) || 0,
+      sinDependencia: Number((c || {}).sinDependencia) || 0,
+      ...(CONFIG.HABILITACION_INTERJURISDICCIONAL.includes(nombre) ? { esHabilitacionInterjurisdiccional: true } : {}),
+    }))
+    .filter((v) => v.conDependencia + v.sinDependencia > 0)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+/**
+ * Pone en CONFIG.VEHICULOS la flota del recorrido, leída de CIMBRAPP: los vehículos y capacidades de la
+ * propuesta (vehiculosInfo). Si la propuesta todavía no existe allá, los del recorrido actual (la flota de hoy).
+ * remoto = la propuesta ya leída (para no pedirla dos veces), o undefined para leerla acá.
+ * Devuelve un texto que dice de dónde salieron.
+ */
+async function cargarVehiculos(id = CONFIG.ID_PROPUESTA, remoto = undefined) {
+  const nombrePropuesta = CONFIG.NOMBRE_PROPUESTA;
+  try {
+    if (remoto === undefined) remoto = await obtenerPropuesta(id);
+    let vs = vehiculosDeInfo(remoto && remoto.vehiculosInfo);
+    let origen = `de la propuesta "${nombrePropuesta}" en CIMBRAPP`;
+    if (!vs.length) {
+      const { actual } = await obtenerRecorridosCimbrapp();
+      vs = vehiculosDeInfo(actual && actual.vehiculosInfo);
+      origen = `del recorrido actual de CIMBRAPP ("${actual && actual.nombre}"), porque "${nombrePropuesta}" todavía no tiene vehículos allá`;
+    }
+    if (!vs.length) throw new Error('CIMBRAPP no tiene vehículos cargados');
+    CONFIG.VEHICULOS = vs;
+    return `Vehículos ${origen}: ${vs.map((v) => `${v.nombre} (${v.sinDependencia}+${v.conDependencia})`).join(', ')}`;
+  } catch (err) {
+    // la lista guardada en el programa es la flota de Crianza: para otro dispositivo no sirve
+    if (CONFIG.TENANT_ID !== 'crianza') throw new Error(`No pude leer los vehículos de CIMBRAPP (${err.message}).`);
+    return `OJO: no pude leer los vehículos de CIMBRAPP (${err.message}); uso los guardados en el programa: ${CONFIG.VEHICULOS.map((v) => `${v.nombre} (${v.sinDependencia}+${v.conDependencia})`).join(', ')}`;
+  }
+}
+
+async function subirPropuesta(payload, id, baseUrl = CONFIG.API_BASE_URL) {
+  if (!id) throw new Error('Falta el id del recorrido de CIMBRAPP: no se subió nada.');
+  // Candado: nunca pisar el recorrido que se está usando ahora en CIMBRAPP
+  let lista;
+  try {
+    lista = await obtenerRecorridosCimbrapp(baseUrl);
+  } catch (err) {
+    throw new Error(`No pude confirmar en CIMBRAPP cuál es el recorrido actual (${err.message}). No se subió nada.`);
+  }
+  if (!lista.actual || !lista.actual.id) throw new Error('CIMBRAPP no informó cuál es el recorrido actual. No se subió nada.');
+  if (lista.actual.id === id) throw new Error(`"${lista.actual.nombre}" es el recorrido actual de CIMBRAPP (el que se está usando ahora): no se modifica desde acá. No se subió nada.`);
+  // Candado: solo se escribe sobre recorridos que ya existen (un PUT a un id nuevo crearía otro recorrido)
+  if (!lista.disponibles.some((d) => d.id === id)) throw new Error(`El recorrido "${payload.info.name}" (id ${id}) no está en la lista de CIMBRAPP: no se sube, para no crear uno nuevo. Los recorridos se crean en CIMBRAPP.`);
+  const url = `${baseUrl.replace(/\/$/, '')}/api/recorridos/${encodeURIComponent(id)}`;
   // PUT reemplaza la propuesta entera: repetirlo después de un corte no duplica nada
   const res = await fetchReintentando(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeoutMs: 60000 });
   const texto = await res.text().catch(() => '');
@@ -1570,7 +1671,14 @@ function chequearPreferencias(rutasFinales) {
   return chequeoPreferencias;
 }
 
+aplicarTenant();
+
 module.exports = {
+  jornadaDe,
+  llegadaEfectiva,
+  aplicarTenant,
+  obtenerRecorridosCimbrapp,
+  cargarVehiculos,
   CONFIG,
   aplicarEscenario,
   agruparCasas,
@@ -1591,7 +1699,7 @@ module.exports = {
   composicion,
   cabeEnVehiculo,
   requiereInter,
-  // para los ajustes puntuales (ajustes.js)
+  // para diagnóstico y verificación
   rutaFinal,
   chequearPreferencias,
   jornadasFuera,
